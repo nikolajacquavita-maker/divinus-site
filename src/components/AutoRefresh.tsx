@@ -3,10 +3,11 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-// Páginas onde re-buscar dados do servidor mudaria o conteúdo exibido de
-// forma indesejada (ex.: /mensagem sorteia um versículo novo a cada busca —
-// não queremos trocar o versículo debaixo do visitante enquanto ele lê).
-const SKIP_PATHS = ["/mensagem"];
+// Páginas que sorteiam o conteúdo a cada busca. A mensagem só pode mudar quando
+// a pessoa recarrega ou abre o site de novo, nunca enquanto ela lê.
+function temConteudoSorteado(pathname: string) {
+  return pathname === "/" || pathname.startsWith("/sentimentos/");
+}
 
 /**
  * Mantém as páginas públicas atualizadas sem o visitante precisar dar F5:
@@ -18,7 +19,7 @@ const SKIP_PATHS = ["/mensagem"];
 export function AutoRefresh({ intervalMs = 45_000 }: { intervalMs?: number }) {
   const router = useRouter();
   const pathname = usePathname();
-  const skip = SKIP_PATHS.some((p) => pathname.startsWith(p));
+  const skip = temConteudoSorteado(pathname);
 
   useEffect(() => {
     if (skip) return;
