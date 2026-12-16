@@ -63,7 +63,7 @@ const SECOES = [
     index: "10",
     titulo: "Contato",
     texto:
-      "Dúvidas sobre esta política ou pedidos relacionados aos seus dados podem ser enviados para contato@divinus.com.br. Esta política pode ser atualizada eventualmente — a data da última atualização aparece abaixo.",
+      "Dúvidas sobre esta política ou pedidos relacionados aos seus dados podem ser enviados para nikolaj.acquavita@gmail.com. Esta política pode ser atualizada eventualmente — a data da última atualização aparece abaixo.",
   },
 ];
 

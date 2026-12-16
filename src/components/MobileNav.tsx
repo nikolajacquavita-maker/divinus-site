@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { NavLoginLink } from "@/components/NavLoginLink";
 
 const NAV = [
-  { href: "/", label: "Início" },
   { href: "/produtos", label: "Produtos" },
   { href: "/sentimentos", label: "Sentimentos" },
   { href: "/igrejas", label: "Igrejas" },
@@ -24,6 +23,16 @@ export function MobileNav() {
     return () => {
       document.body.style.overflow = "";
     };
+  }, [open]);
+
+  // Tocar no logo "Divinus" também fecha o menu.
+  useEffect(() => {
+    if (!open) return;
+    const fechar = (e: MouseEvent) => {
+      if ((e.target as Element).closest("header a")) setOpen(false);
+    };
+    document.addEventListener("click", fechar);
+    return () => document.removeEventListener("click", fechar);
   }, [open]);
 
   return (

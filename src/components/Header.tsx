@@ -3,7 +3,6 @@ import { MobileNav } from "@/components/MobileNav";
 import { NavLoginLink } from "@/components/NavLoginLink";
 
 const NAV = [
-  { href: "/", label: "Início" },
   { href: "/produtos", label: "Produtos" },
   { href: "/sentimentos", label: "Sentimentos" },
   { href: "/igrejas", label: "Igrejas" },
