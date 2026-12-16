@@ -187,6 +187,36 @@ export interface Member {
   email: string;
   status: MemberStatus;
   grupo_oracao_status: MemberStatus;
+  /** false quando falta CPF ou telefone (ex.: entrou pelo Google). */
+  cadastro_completo?: boolean;
+}
+
+export type PerfilTipo = "igreja" | "lider";
+
+export interface Perfil {
+  id: string;
+  member_id: string;
+  tipo: PerfilTipo;
+  status: MemberStatus;
+  nome: string;
+  resumo: string;
+  uf: string;
+  cidade: string;
+  tradicao: string | null;
+  cnpj: string | null;
+  endereco: string | null;
+  horarios: string | null;
+  funcao: string | null;
+  igreja_id: string | null;
+  igreja_nome_informado: string | null;
+  created_at: string;
+}
+
+export interface IgrejaOpcao {
+  id: string;
+  nome: string;
+  cidade: string;
+  uf: string;
 }
 
 export type PrayerGroupStatus = "pending" | "approved" | "rejected";
@@ -201,7 +231,36 @@ export interface PrayerGroup {
   horario: string;
   descricao: string;
   status: PrayerGroupStatus;
+  visibilidade: GrupoVisibilidade;
   created_at: string;
+}
+
+export type GrupoVisibilidade = "publico" | "privado";
+
+/** Como o grupo chega a quem navega: endereço e foto vêm nulos se não liberado. */
+export interface GrupoListado {
+  id: string;
+  uf: string;
+  cidade: string;
+  endereco: string | null;
+  foto_url: string | null;
+  horario: string;
+  descricao: string;
+  visibilidade: GrupoVisibilidade;
+  acesso: "liberado" | "nenhum" | "pending" | "rejected";
+}
+
+export type MeuGrupo = Pick<
+  PrayerGroup,
+  "id" | "uf" | "cidade" | "endereco" | "horario" | "status" | "visibilidade"
+>;
+
+export interface PedidoGrupo {
+  group_id: string;
+  member_id: string;
+  nome: string;
+  telefone: string | null;
+  status: MemberStatus;
 }
 
 export type Testamento = "AT" | "NT";

@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getCurrentMember } from "@/lib/members-data";
+import { exigirMembroDeGrupos } from "@/lib/exigir-membro";
 import { GrupoOracaoForm } from "@/components/GrupoOracaoForm";
 
 export const metadata: Metadata = {
@@ -17,10 +16,7 @@ export default async function NovoGrupoOracaoPage({
 }) {
   const { error, enviado } = await searchParams;
 
-  const member = await getCurrentMember();
-  if (!member || member.grupo_oracao_status !== "approved") {
-    redirect("/grupo-de-oracao");
-  }
+  await exigirMembroDeGrupos("/grupo-de-oracao/novo");
 
   return (
     <div className="mx-auto max-w-xl px-6 py-14 sm:py-20">

@@ -15,19 +15,19 @@ const SECOES = [
     index: "02",
     titulo: "Quais dados coletamos",
     texto:
-      "Ao criar uma conta (por e-mail e senha, ou entrando com sua conta Google), coletamos nome, e-mail, CPF e telefone. Se você entra com o Google, recebemos apenas o nome, e-mail e um identificador da sua conta Google — nunca sua senha do Google. Ao cadastrar um grupo de oração, coletamos o endereço informado, horário, descrição e, se enviada, a foto da fachada. Ao usar a Bíblia, registramos quais versículos você marcou como lidos, para calcular seu progresso de leitura.",
+      "Ao criar uma conta (por e-mail e senha, ou entrando com sua conta Google), coletamos nome, e-mail, CPF e telefone. Se você entra com o Google, recebemos apenas o nome, e-mail e um identificador da sua conta Google — nunca sua senha do Google. Ao cadastrar um grupo de oração, uma igreja ou um perfil de pastor, padre ou líder, coletamos o que você informar: nome do perfil, função, tradição religiosa, CNPJ, cidade, endereço, horários, descrição e, se enviada, a foto da fachada. Ao usar a Bíblia, registramos quais versículos você marcou como lidos. Informações ligadas à sua fé são dados sensíveis pela LGPD e só são tratadas com o seu consentimento.",
   },
   {
     index: "03",
     titulo: "Por que coletamos cada dado",
     texto:
-      "Nome, e-mail, CPF e telefone servem para identificar sua conta e permitir contato em caso de necessidade — por exemplo, para confirmar um cadastro antes de aprová-lo. O endereço e a foto de um grupo de oração são publicados para outras pessoas aprovadas encontrarem o grupo, por isso pedimos que só sejam enviados com o consentimento de quem organiza o grupo. O progresso de leitura da Bíblia é usado exclusivamente para mostrar sua própria porcentagem lida — não é compartilhado com outras pessoas.",
+      "Nome, e-mail, CPF e telefone servem para identificar sua conta, coibir cadastros falsos e permitir contato. CPF e telefone da sua conta nunca são mostrados a outras pessoas. Os dados de igrejas e perfis de líderes são destinados à publicação no site depois de aprovados. Quem cadastra um grupo de oração escolhe se o endereço e a foto são mostrados a qualquer pessoa cadastrada ou só a quem ele aprovar. Ao pedir acesso a um grupo privado, seu nome e telefone são mostrados ao responsável por ele. O progresso de leitura da Bíblia é usado só para mostrar a sua própria porcentagem lida.",
   },
   {
     index: "04",
-    titulo: "Aprovação manual de cadastros",
+    titulo: "Aprovação manual",
     texto:
-      "Todo cadastro novo — seja feito por e-mail e senha ou pelo Google — fica com status pendente até ser revisado manualmente. Isso vale tanto para contas quanto para grupos de oração enviados. Essa revisão existe para proteger a comunidade contra cadastros falsos ou conteúdo impróprio, especialmente porque grupos de oração publicam endereços residenciais.",
+      "A conta é criada na hora. A publicação de grupos, igrejas e perfis de líderes passa por revisão manual, para proteger a comunidade contra cadastros falsos ou conteúdo impróprio.",
   },
   {
     index: "05",
@@ -39,7 +39,7 @@ const SECOES = [
     index: "06",
     titulo: "Com quem compartilhamos dados",
     texto:
-      "Não vendemos nem alugamos seus dados a terceiros. Usamos o Supabase (infraestrutura de banco de dados) para armazenar as informações, e o Google como opção de login — cada um desses serviços tem suas próprias políticas de privacidade. Endereços e fotos de grupos de oração só ficam visíveis para outras contas aprovadas dentro da área de Grupo de Oração, nunca publicamente na internet.",
+      "Não vendemos nem alugamos seus dados a terceiros. Usamos o Supabase (infraestrutura de banco de dados) para armazenar as informações, o Google como opção de login e um serviço de e-mail para avisar a equipe sobre pedidos de aprovação — cada um desses serviços tem suas próprias políticas de privacidade. Endereços e fotos de grupos de oração só ficam visíveis para pessoas cadastradas, conforme a escolha de quem organiza o grupo, nunca abertos na internet.",
   },
   {
     index: "07",
@@ -93,7 +93,7 @@ export default function PoliticaDePrivacidadePage() {
       </div>
 
       <p className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-        Última atualização: 29 de setembro de 2026.
+        Última atualização: 16 de dezembro de 2026.
       </p>
     </div>
   );

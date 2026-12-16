@@ -13,6 +13,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/admin/login");
   }
 
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) {
+    redirect("/admin/login?error=Essa conta não tem acesso ao painel.");
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border">
@@ -27,6 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/mensagens-hero" className="hover:text-foreground">Mensagens da home</Link>
               <Link href="/admin/comunidade" className="hover:text-foreground">Comunidade</Link>
               <Link href="/admin/membros" className="hover:text-foreground">Cadastros</Link>
+              <Link href="/admin/perfis" className="hover:text-foreground">Igrejas e líderes</Link>
               <Link href="/admin/grupos-oracao" className="hover:text-foreground">Grupos de Oração</Link>
               <Link href="/" className="hover:text-foreground" target="_blank">
                 Ver site ↗

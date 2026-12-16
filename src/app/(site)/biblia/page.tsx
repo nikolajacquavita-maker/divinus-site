@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getCurrentMember } from "@/lib/members-data";
 import { getBibleProgressSummary, getBibleProgressTotal, TOTAL_VERSICULOS_BIBLIA } from "@/lib/bible-progress-data";
@@ -12,6 +13,9 @@ export const revalidate = 0;
 
 export default async function BibliaPage() {
   const member = await getCurrentMember();
+  if (member?.cadastro_completo === false) {
+    redirect("/completar-cadastro?next=%2Fbiblia");
+  }
 
   if (!member) {
     return (
@@ -30,7 +34,7 @@ export default async function BibliaPage() {
             Entrar
           </Link>
           <Link
-            href="/grupo-de-oracao/cadastro?next=%2Fbiblia"
+            href="/cadastro?perfil=seguidor&next=%2Fbiblia"
             className="border border-border px-6 py-3 text-xs label-caps hover:border-accent transition-colors"
           >
             Cadastrar

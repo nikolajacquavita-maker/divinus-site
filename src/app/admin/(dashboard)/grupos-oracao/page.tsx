@@ -17,7 +17,7 @@ function GroupCard({ group }: { group: Row }) {
       )}
       <div>
         <p className="text-xs label-caps text-muted-foreground">
-          {group.cidade} — {group.uf}
+          {group.cidade} — {group.uf} · {group.visibilidade === "publico" ? "Público" : "Privado"}
         </p>
         <p className="mt-1 text-sm">{group.endereco}</p>
         <p className="mt-1 text-xs text-accent">{group.horario}</p>

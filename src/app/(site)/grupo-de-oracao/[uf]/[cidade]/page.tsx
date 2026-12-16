@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { getCurrentMember } from "@/lib/members-data";
+import { exigirMembroDeGrupos } from "@/lib/exigir-membro";
 import { listPrayerGroups } from "@/lib/prayer-groups-data";
+import { pedirAcesso } from "../../actions";
 
 export const revalidate = 0;
 
@@ -24,10 +24,7 @@ export default async function GrupoOracaoCidadePage({
   const uf = ufParam.toUpperCase();
   const cidade = decodeURIComponent(cidadeParam);
 
-  const member = await getCurrentMember();
-  if (!member || member.grupo_oracao_status !== "approved") {
-    redirect("/grupo-de-oracao");
-  }
+  const member = await exigirMembroDeGrupos(`/grupo-de-oracao/${ufParam}/${cidadeParam}`);
 
   const groups = await listPrayerGroups(member.id, uf, cidade);
 
@@ -60,11 +57,31 @@ export default async function GrupoOracaoCidadePage({
                 />
               )}
               <div className="p-5">
-                <p className="text-sm">{group.endereco}</p>
+                {group.acesso === "liberado" ? (
+                  <p className="text-sm">{group.endereco}</p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Grupo privado: endereço só para quem o responsável aprovar.</p>
+                )}
                 <p className="mt-2 text-xs label-caps text-accent">{group.horario}</p>
                 <p className="mt-3 text-sm text-muted-foreground whitespace-pre-line">
                   {group.descricao}
                 </p>
+                {group.acesso === "nenhum" && (
+                  <form action={pedirAcesso.bind(null, group.id)} className="mt-4">
+                    <button className="border border-accent px-4 py-2 text-xs label-caps text-accent hover:bg-accent hover:text-accent-foreground">
+                      Pedir acesso
+                    </button>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      O responsável verá seu nome e telefone.
+                    </p>
+                  </form>
+                )}
+                {group.acesso === "pending" && (
+                  <p className="mt-4 text-xs label-caps text-muted-foreground">Pedido enviado</p>
+                )}
+                {group.acesso === "rejected" && (
+                  <p className="mt-4 text-xs label-caps text-muted-foreground">Pedido não aceito</p>
+                )}
               </div>
             </div>
           ))}

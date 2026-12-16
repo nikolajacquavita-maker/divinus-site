@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
         destination: "/sentimentos",
         permanent: false,
       },
+      {
+        source: "/grupo-de-oracao/cadastro",
+        destination: "/cadastro",
+        permanent: false,
+      },
     ];
   },
 };

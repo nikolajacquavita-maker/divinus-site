@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { exchangeGoogleCode } from "@/lib/auth/google";
-import { loginWithGoogle } from "@/lib/members-data";
+import { getMemberById, loginWithGoogle } from "@/lib/members-data";
 import { sanitizeNextPath } from "@/lib/auth/next-path";
 
 export const dynamic = "force-dynamic";
@@ -32,17 +32,22 @@ export async function GET(request: NextRequest) {
     return fail("Não foi possível confirmar o login com o Google.");
   }
 
+  let destino = next;
   try {
     const redirectUri = new URL("/api/auth/google/callback", request.url).toString();
     const profile = await exchangeGoogleCode(code, redirectUri);
-    const { error } = await loginWithGoogle(profile.email, profile.name, profile.sub);
+    const { error, memberId } = await loginWithGoogle(profile.email, profile.name, profile.sub);
     if (error) return fail(error);
+    const member = memberId ? await getMemberById(memberId) : null;
+    if (member?.cadastro_completo === false) {
+      destino = `/completar-cadastro?next=${encodeURIComponent(next)}`;
+    }
   } catch (err) {
     console.error("Google OAuth callback error:", err);
     return fail("Não foi possível entrar com o Google.");
   }
 
-  const response = NextResponse.redirect(new URL(next, request.url));
+  const response = NextResponse.redirect(new URL(destino, request.url));
   response.headers.set("Cache-Control", "no-store, must-revalidate");
   response.cookies.delete("google_oauth_state");
   response.cookies.delete("google_oauth_next");

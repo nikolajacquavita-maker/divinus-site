@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getCurrentMember } from "@/lib/members-data";
+import { exigirMembroDeGrupos } from "@/lib/exigir-membro";
 import { listPrayerGroups } from "@/lib/prayer-groups-data";
 import { UF_PATHS } from "@/lib/brazil-map-data";
 
@@ -32,10 +31,7 @@ export default async function GrupoOracaoEstadoPage({
   const nome = findNome(uf);
   if (!nome) notFound();
 
-  const member = await getCurrentMember();
-  if (!member || member.grupo_oracao_status !== "approved") {
-    redirect("/grupo-de-oracao");
-  }
+  const member = await exigirMembroDeGrupos(`/grupo-de-oracao/${ufParam}`);
 
   const groups = await listPrayerGroups(member.id, uf);
   const cidades = Array.from(new Set(groups.map((g) => g.cidade))).sort((a, b) =>

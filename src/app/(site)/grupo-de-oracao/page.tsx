@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getCurrentMember } from "@/lib/members-data";
 import { UF_PATHS } from "@/lib/brazil-map-data";
@@ -12,6 +13,9 @@ export const revalidate = 0;
 
 export default async function GrupoOracaoPage() {
   const member = await getCurrentMember();
+  if (member?.cadastro_completo === false) {
+    redirect("/completar-cadastro?next=%2Fgrupo-de-oracao");
+  }
 
   if (!member) {
     return (
@@ -19,8 +23,8 @@ export default async function GrupoOracaoPage() {
         <p className="text-xs label-caps text-accent">Grupo de Oração</p>
         <h1 className="font-display mt-4 text-3xl sm:text-4xl">Entre ou cadastre-se</h1>
         <p className="mt-6 text-sm text-muted-foreground">
-          Essa área é restrita a cadastros aprovados. Faça login se já tem
-          conta, ou cadastre-se — seu acesso é liberado após aprovação.
+          Essa área é para quem tem cadastro. Faça login se já tem conta, ou
+          cadastre-se.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
@@ -30,7 +34,7 @@ export default async function GrupoOracaoPage() {
             Entrar
           </Link>
           <Link
-            href="/grupo-de-oracao/cadastro?next=%2Fgrupo-de-oracao"
+            href="/cadastro?next=%2Fgrupo-de-oracao"
             className="border border-border px-6 py-3 text-xs label-caps hover:border-accent transition-colors"
           >
             Cadastrar
@@ -40,31 +44,13 @@ export default async function GrupoOracaoPage() {
     );
   }
 
-  if (member.grupo_oracao_status === "pending") {
-    return (
-      <div className="mx-auto max-w-md px-6 py-14 text-center sm:py-20">
-        <p className="text-xs label-caps text-accent">Grupo de Oração</p>
-        <h1 className="font-display mt-4 text-3xl sm:text-4xl">Cadastro em análise</h1>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Olá, {member.name}. Seu cadastro ainda está sendo revisado. Assim
-          que for aprovado, você poderá ver e cadastrar grupos de oração.
-        </p>
-        <form action={logout} className="mt-8">
-          <button className="text-xs label-caps text-muted-foreground hover:text-foreground">
-            Sair
-          </button>
-        </form>
-      </div>
-    );
-  }
-
   if (member.grupo_oracao_status === "rejected") {
     return (
       <div className="mx-auto max-w-md px-6 py-14 text-center sm:py-20">
         <p className="text-xs label-caps text-accent">Grupo de Oração</p>
-        <h1 className="font-display mt-4 text-3xl sm:text-4xl">Cadastro não aprovado</h1>
+        <h1 className="font-display mt-4 text-3xl sm:text-4xl">Acesso bloqueado</h1>
         <p className="mt-6 text-sm text-muted-foreground">
-          Seu cadastro não foi aprovado para essa área. Se acha que isso foi
+          Seu acesso a essa área foi bloqueado. Se acha que isso foi
           um engano, entre em contato com a Divinus.
         </p>
         <form action={logout} className="mt-8">
@@ -99,6 +85,12 @@ export default async function GrupoOracaoPage() {
         className="mt-8 inline-block border border-accent bg-accent px-6 py-3 text-xs label-caps text-accent-foreground hover:opacity-90 transition-opacity"
       >
         Cadastrar meu grupo de oração
+      </Link>
+      <Link
+        href="/grupo-de-oracao/meus"
+        className="ml-0 mt-3 inline-block border border-border px-6 py-3 text-xs label-caps transition-colors hover:border-accent sm:ml-3"
+      >
+        Meus grupos e pedidos
       </Link>
 
       <div className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">

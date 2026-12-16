@@ -69,7 +69,7 @@ export default async function LoginPage({
       <p className="mt-6 text-center text-xs text-muted-foreground">
         Ainda não tem conta?{" "}
         <Link
-          href={`/grupo-de-oracao/cadastro?next=${encodeURIComponent(next)}`}
+          href={`/cadastro?next=${encodeURIComponent(next)}`}
           className="text-accent hover:underline"
         >
           Cadastre-se

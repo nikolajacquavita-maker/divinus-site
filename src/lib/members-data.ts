@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
+import { createMemberDbClient } from "@/lib/supabase/member-db";
 import { createMemberSession, getSessionMemberId, clearMemberSession } from "@/lib/auth/session";
 import type { Member } from "@/lib/types";
 
@@ -10,7 +10,7 @@ export async function signupMember(
   cpf: string,
   telefone: string,
 ) {
-  const supabase = await createClient();
+  const supabase = await createMemberDbClient();
   const { data, error } = await supabase.rpc("member_signup", {
     p_name: name,
     p_email: email,
@@ -20,7 +20,7 @@ export async function signupMember(
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: error.message, memberId: null };
   }
 
   const row = data?.[0];
@@ -28,11 +28,11 @@ export async function signupMember(
     await createMemberSession(row.id);
   }
 
-  return { error: null };
+  return { error: null, memberId: (row?.id ?? null) as string | null };
 }
 
 export async function loginMember(email: string, password: string) {
-  const supabase = await createClient();
+  const supabase = await createMemberDbClient();
   const { data, error } = await supabase.rpc("member_login", {
     p_email: email,
     p_password: password,
@@ -52,7 +52,7 @@ export async function loginMember(email: string, password: string) {
 }
 
 export async function loginWithGoogle(email: string, name: string, googleSub: string) {
-  const supabase = await createClient();
+  const supabase = await createMemberDbClient();
   const { data, error } = await supabase.rpc("member_oauth_upsert", {
     p_email: email,
     p_name: name,
@@ -69,7 +69,17 @@ export async function loginWithGoogle(email: string, name: string, googleSub: st
   }
 
   await createMemberSession(row.out_id);
-  return { error: null };
+  return { error: null, memberId: row.out_id as string };
+}
+
+export async function completarCadastro(memberId: string, cpf: string, telefone: string) {
+  const supabase = await createMemberDbClient();
+  const { error } = await supabase.rpc("member_completar", {
+    p_id: memberId,
+    p_cpf: cpf,
+    p_telefone: telefone,
+  });
+  return { error: error?.message ?? null };
 }
 
 export async function logoutMember() {
@@ -79,8 +89,11 @@ export async function logoutMember() {
 export async function getCurrentMember(): Promise<Member | null> {
   const memberId = await getSessionMemberId();
   if (!memberId) return null;
+  return getMemberById(memberId);
+}
 
-  const supabase = await createClient();
+export async function getMemberById(memberId: string): Promise<Member | null> {
+  const supabase = await createMemberDbClient();
   const { data, error } = await supabase.rpc("get_member", { p_id: memberId });
   if (error || !data?.[0]) return null;
 
