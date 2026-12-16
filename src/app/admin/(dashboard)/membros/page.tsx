@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { setMemberStatus } from "@/app/admin/actions-grupo-oracao";
+import { deleteMember, setMemberStatus } from "@/app/admin/actions-grupo-oracao";
+import { BotaoExcluirCadastro } from "@/components/admin/BotaoExcluirCadastro";
 import type { Member } from "@/lib/types";
 
 export const revalidate = 0;
@@ -48,11 +49,14 @@ export default async function AdminMembrosPage() {
                 {formatDate(m.created_at)}
                 {bloqueado && " · bloqueado"}
               </p>
-              <form action={setMemberStatus.bind(null, m.id, bloqueado ? "approved" : "rejected")}>
-                <button className="border border-border px-3 py-1.5 text-xs label-caps text-muted-foreground hover:border-accent">
-                  {bloqueado ? "Desbloquear" : "Bloquear"}
-                </button>
-              </form>
+              <div className="flex flex-col gap-2">
+                <form action={setMemberStatus.bind(null, m.id, bloqueado ? "approved" : "rejected")}>
+                  <button className="w-full border border-border px-3 py-1.5 text-xs label-caps text-muted-foreground hover:border-accent">
+                    {bloqueado ? "Desbloquear" : "Bloquear"}
+                  </button>
+                </form>
+                <BotaoExcluirCadastro nome={m.name} action={deleteMember.bind(null, m.id)} />
+              </div>
             </div>
           );
         })}

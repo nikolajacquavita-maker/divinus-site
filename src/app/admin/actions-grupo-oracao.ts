@@ -32,3 +32,15 @@ export async function deletePrayerGroup(id: string) {
   revalidatePath("/admin/grupos-oracao");
   revalidatePath("/grupo-de-oracao");
 }
+
+export async function deleteMember(id: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("members").delete().eq("id", id).select("id");
+  if (error) throw new Error(error.message);
+  // Sem permissão, o banco não dá erro: só não apaga nada.
+  if (!data?.length) throw new Error("O cadastro não foi excluído.");
+
+  revalidatePath("/admin/membros");
+  revalidatePath("/admin/grupos-oracao");
+  revalidatePath("/admin/perfis");
+}
