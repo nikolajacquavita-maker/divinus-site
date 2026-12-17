@@ -2,11 +2,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getCurrentMember } from "@/lib/members-data";
-import { getPerfilParaEditar, listarIgrejasAprovadas } from "@/lib/perfis-data";
+import { getAvaliacoes, getPerfilParaEditar, listarIgrejasAprovadas } from "@/lib/perfis-data";
 import { FormularioCadastro } from "@/components/cadastro/FormularioCadastro";
 import { LocalCampos } from "@/components/cadastro/LocalCampos";
 import { EnviarFoto } from "@/components/perfil/EnviarFoto";
 import { formatarData } from "@/components/perfil/PaginaPerfil";
+import { dataCurta } from "@/components/perfil/Avaliacoes";
+import { Estrelas } from "@/components/perfil/Estrelas";
+import { FormResposta } from "@/components/perfil/FormResposta";
 import { BOTAO, CAMPO, ROTULO } from "@/components/cadastro/estilos";
 import type { ItemPerfilTipo } from "@/lib/types";
 import { adicionarItem, enviarFoto, removerItem, responder, salvarPerfil } from "../actions";
@@ -53,6 +56,7 @@ export default async function EditarPerfilPage({ params }: { params: Promise<{ i
 
   const igreja = perfil.tipo === "igreja";
   const igrejas = igreja ? [] : await listarIgrejasAprovadas();
+  const avaliacoes = await getAvaliacoes(perfil.id);
 
   return (
     <div className="mx-auto max-w-xl px-6 py-14 sm:py-20">
@@ -213,6 +217,28 @@ export default async function EditarPerfilPage({ params }: { params: Promise<{ i
           </details>
         </section>
       ))}
+      {perfil.status === "approved" && (
+        <section className="mt-12 border-t border-border pt-8">
+          <h2 className="font-display text-xl">Avaliações</h2>
+          {avaliacoes.itens.length === 0 ? (
+            <p className="mt-4 text-sm text-muted-foreground">Ainda não há avaliações publicadas.</p>
+          ) : (
+            <ul className="mt-4 space-y-6">
+              {avaliacoes.itens.map((a) => (
+                <li key={a.id} className="border border-border p-4">
+                  <p className="flex flex-wrap items-center gap-x-3 text-sm">
+                    <Estrelas nota={a.nota} />
+                    <span>{a.nome}</span>
+                    <span className="text-muted-foreground">{dataCurta(a.data)}</span>
+                  </p>
+                  <p className="mt-2 whitespace-pre-line text-sm">{a.texto}</p>
+                  <FormResposta avaliacaoId={a.id} respostaAtual={a.resposta} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

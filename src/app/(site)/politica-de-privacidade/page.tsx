@@ -27,7 +27,7 @@ const SECOES = [
     index: "04",
     titulo: "Aprovação manual",
     texto:
-      "A conta é criada na hora. A publicação de grupos, igrejas e perfis de líderes passa por revisão manual, para proteger a comunidade contra cadastros falsos ou conteúdo impróprio.",
+      "A conta é criada na hora. A publicação de grupos, igrejas e perfis de líderes passa por revisão manual, para proteger a comunidade contra cadastros falsos ou conteúdo impróprio. O mesmo vale para as avaliações de igrejas e líderes: o texto e a nota ficam públicos depois de aprovados, junto com o seu primeiro nome e a inicial do sobrenome, e você pode apagar a sua avaliação quando quiser.",
   },
   {
     index: "05",

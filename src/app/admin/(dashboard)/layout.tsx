@@ -33,6 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/comunidade" className="hover:text-foreground">Comunidade</Link>
               <Link href="/admin/membros" className="hover:text-foreground">Cadastros</Link>
               <Link href="/admin/perfis" className="hover:text-foreground">Igrejas e líderes</Link>
+              <Link href="/admin/avaliacoes" className="hover:text-foreground">Avaliações</Link>
               <Link href="/admin/grupos-oracao" className="hover:text-foreground">Grupos de Oração</Link>
               <Link href="/" className="hover:text-foreground" target="_blank">
                 Ver site ↗

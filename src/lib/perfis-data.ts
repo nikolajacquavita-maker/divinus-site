@@ -1,9 +1,11 @@
 import "server-only";
 import { createMemberDbClient } from "@/lib/supabase/member-db";
 import type {
+  AvaliacoesPerfil,
   IgrejaCadastrada,
   IgrejaOpcao,
   MeuPerfil,
+  MinhaAvaliacao,
   PerfilEditavel,
   PerfilPublico,
   PerfilTipo,
@@ -97,3 +99,20 @@ export async function salvarFotoPerfil(memberId: string, id: string, campo: "fot
   const { data } = supabase.storage.from("perfis-fotos").getPublicUrl(caminho);
   return gravar("definir_foto_perfil", { p_member_id: memberId, p_id: id, p_campo: campo, p_url: data.publicUrl });
 }
+
+export const getAvaliacoes = async (perfilId: string) =>
+  UUID.test(perfilId)
+    ? chamar<AvaliacoesPerfil>("avaliacoes_do_perfil", { p_perfil_id: perfilId }, { total: 0, media: 0, itens: [] })
+    : { total: 0, media: 0, itens: [] };
+
+export const getMinhaAvaliacao = (memberId: string, perfilId: string) =>
+  chamar<MinhaAvaliacao | null>("minha_avaliacao", { p_member_id: memberId, p_perfil_id: perfilId }, null);
+
+export const enviarAvaliacao = (memberId: string, perfilId: string, nota: number, texto: string) =>
+  gravar("enviar_avaliacao", { p_member_id: memberId, p_perfil_id: perfilId, p_nota: nota, p_texto: texto });
+
+export const apagarMinhaAvaliacao = (memberId: string, perfilId: string) =>
+  gravar("apagar_minha_avaliacao", { p_member_id: memberId, p_perfil_id: perfilId });
+
+export const responderAvaliacao = (memberId: string, avaliacaoId: string, texto: string) =>
+  gravar("responder_avaliacao", { p_member_id: memberId, p_avaliacao_id: avaliacaoId, p_texto: texto });

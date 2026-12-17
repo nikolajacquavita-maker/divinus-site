@@ -341,3 +341,26 @@ export interface IgrejaCadastrada {
   foto_url: string | null;
   contato_telefone: string | null;
 }
+
+export interface Avaliacao {
+  id: string;
+  nome: string;
+  nota: number;
+  texto: string;
+  resposta: string | null;
+  resposta_em: string | null;
+  data: string;
+}
+
+export interface AvaliacoesPerfil {
+  total: number;
+  media: number;
+  itens: Avaliacao[];
+}
+
+export interface MinhaAvaliacao {
+  id: string;
+  nota: number;
+  texto: string;
+  status: "pending" | "approved" | "rejected";
+}
