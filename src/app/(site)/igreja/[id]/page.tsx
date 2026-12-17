@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPerfilPublico } from "@/lib/perfis-data";
-import { PaginaPerfil } from "@/components/perfil/PaginaPerfil";
-import { Avaliacoes } from "@/components/perfil/Avaliacoes";
+import { PerfilPublicoCompleto } from "@/components/perfil/PerfilPublicoCompleto";
 
 export const revalidate = 0;
 
@@ -17,10 +16,5 @@ export default async function Pagina({ params }: Props) {
   const perfil = await getPerfilPublico((await params).id);
   if (!perfil || perfil.tipo !== "igreja") notFound();
 
-  return (
-    <>
-      <PaginaPerfil perfil={perfil} />
-      <Avaliacoes perfilId={perfil.id} caminho={`/igreja/${perfil.id}`} />
-    </>
-  );
+  return <PerfilPublicoCompleto perfil={perfil} caminho={`/igreja/${perfil.id}`} />;
 }

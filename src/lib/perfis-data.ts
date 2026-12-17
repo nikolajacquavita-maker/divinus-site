@@ -5,10 +5,14 @@ import type {
   IgrejaCadastrada,
   IgrejaOpcao,
   MeuPerfil,
+  MinhaAgenda,
   MinhaAvaliacao,
   PerfilEditavel,
   PerfilPublico,
   PerfilTipo,
+  PresencasMap,
+  ResultadoBusca,
+  SeguidoresInfo,
 } from "@/lib/types";
 
 export interface NovoPerfil {
@@ -116,3 +120,25 @@ export const apagarMinhaAvaliacao = (memberId: string, perfilId: string) =>
 
 export const responderAvaliacao = (memberId: string, avaliacaoId: string, texto: string) =>
   gravar("responder_avaliacao", { p_member_id: memberId, p_avaliacao_id: avaliacaoId, p_texto: texto });
+
+export const getSeguidores = async (perfilId: string, memberId: string | null) =>
+  UUID.test(perfilId)
+    ? chamar<SeguidoresInfo | null>("seguidores_info", { p_perfil_id: perfilId, p_member_id: memberId }, null)
+    : null;
+
+export const seguirPerfil = (memberId: string, perfilId: string, seguir: boolean) =>
+  gravar("seguir_perfil", { p_member_id: memberId, p_perfil_id: perfilId, p_seguir: seguir });
+
+export const getPresencas = async (perfilId: string, memberId: string | null) =>
+  UUID.test(perfilId)
+    ? chamar<PresencasMap>("presencas_do_perfil", { p_perfil_id: perfilId, p_member_id: memberId }, {})
+    : {};
+
+export const confirmarPresenca = (memberId: string, itemId: string, vou: boolean) =>
+  gravar("confirmar_presenca", { p_member_id: memberId, p_item_id: itemId, p_vou: vou });
+
+export const getMinhaAgenda = (memberId: string) =>
+  chamar<MinhaAgenda>("minha_agenda", { p_member_id: memberId }, { seguindo: [], eventos: [] });
+
+export const buscarPerfis = (q: string, uf: string, tradicao: string, tipo: string) =>
+  chamar<ResultadoBusca[]>("buscar_perfis", { p_q: q, p_uf: uf, p_tradicao: tradicao, p_tipo: tipo }, []);

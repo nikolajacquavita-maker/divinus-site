@@ -364,3 +364,43 @@ export interface MinhaAvaliacao {
   texto: string;
   status: "pending" | "approved" | "rejected";
 }
+
+export interface SeguidoresInfo {
+  total: number;
+  seguindo: boolean;
+}
+
+export type PresencasMap = Record<string, { total: number; eu_vou: boolean }>;
+
+export interface AgendaEvento {
+  id: string;
+  titulo: string;
+  data: string | null;
+  horario: string | null;
+  local: string | null;
+}
+
+export interface MinhaAgenda {
+  seguindo: {
+    id: string;
+    tipo: PerfilTipo;
+    nome: string;
+    cidade: string;
+    uf: string;
+    foto_url: string | null;
+    proximos: AgendaEvento[];
+  }[];
+  eventos: (AgendaEvento & { perfil_id: string; perfil_tipo: PerfilTipo; perfil_nome: string })[];
+}
+
+export interface ResultadoBusca {
+  id: string;
+  tipo: PerfilTipo;
+  nome: string;
+  cidade: string;
+  uf: string;
+  tradicao: string | null;
+  funcao: string | null;
+  foto_url: string | null;
+  encontrado_em: string | null;
+}

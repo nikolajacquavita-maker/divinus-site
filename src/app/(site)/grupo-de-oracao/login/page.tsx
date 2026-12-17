@@ -27,6 +27,9 @@ export default async function LoginPage({
           <Link href="/meus-perfis" className="border border-accent bg-accent py-3 text-xs label-caps text-accent-foreground">
             Meus perfis
           </Link>
+          <Link href="/seguindo" className="border border-border py-3 text-xs label-caps hover:border-accent">
+            Quem eu sigo
+          </Link>
           <Link href="/grupo-de-oracao/meus" className="border border-border py-3 text-xs label-caps hover:border-accent">
             Meus grupos
           </Link>

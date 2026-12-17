@@ -21,7 +21,7 @@ const SECOES = [
     index: "03",
     titulo: "Por que coletamos cada dado",
     texto:
-      "Nome, e-mail, CPF e telefone servem para identificar sua conta, coibir cadastros falsos e permitir contato. CPF e telefone da sua conta nunca são mostrados a outras pessoas. Os dados de igrejas e perfis de líderes, incluindo fotos, eventos, ministérios, cursos e o contato que o responsável decidir informar, são publicados no site depois de aprovados e podem ser vistos por qualquer visitante. Quem cadastra um grupo de oração escolhe se o endereço e a foto são mostrados a qualquer pessoa cadastrada ou só a quem ele aprovar. Ao pedir acesso a um grupo privado, seu nome e telefone são mostrados ao responsável por ele. O progresso de leitura da Bíblia é usado só para mostrar a sua própria porcentagem lida.",
+      "Nome, e-mail, CPF e telefone servem para identificar sua conta, coibir cadastros falsos e permitir contato. CPF e telefone da sua conta nunca são mostrados a outras pessoas. Os dados de igrejas e perfis de líderes, incluindo fotos, eventos, ministérios, cursos e o contato que o responsável decidir informar, são publicados no site depois de aprovados e podem ser vistos por qualquer visitante. Quem cadastra um grupo de oração escolhe se o endereço e a foto são mostrados a qualquer pessoa cadastrada ou só a quem ele aprovar. Ao pedir acesso a um grupo privado, seu nome e telefone são mostrados ao responsável por ele. O progresso de leitura da Bíblia é usado só para mostrar a sua própria porcentagem lida. Quando você segue um perfil ou confirma presença em um evento, isso fica visível só para você; os perfis veem apenas o número total de seguidores e de confirmações, nunca os nomes.",
   },
   {
     index: "04",

@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { DENOMINACAO_LABEL, type IgrejaDenominacao, type ItemPerfil, type PerfilPublico } from "@/lib/types";
+import {
+  DENOMINACAO_LABEL,
+  type IgrejaDenominacao,
+  type ItemPerfil,
+  type PerfilPublico,
+  type PresencasMap,
+} from "@/lib/types";
+import { presencaAcao } from "./acoes-social";
 import { slugCidade } from "@/lib/slug";
 
 export function formatarData(data: string) {
@@ -20,7 +27,47 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
   );
 }
 
-function Itens({ itens }: { itens: ItemPerfil[] }) {
+export interface PresencaProps {
+  mapa: PresencasMap;
+  logado: boolean;
+  caminho: string;
+}
+
+const BTN_PRESENCA = "border px-3 py-1.5 text-xs label-caps";
+
+function Presenca({ itemId, presenca }: { itemId: string; presenca: PresencaProps }) {
+  const info = presenca.mapa[itemId] ?? { total: 0, eu_vou: false };
+  const texto =
+    info.total === 0 ? "Seja o primeiro a confirmar" : `${info.total} ${info.total === 1 ? "pessoa vai" : "pessoas vão"}`;
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3">
+      <span className="text-xs text-muted-foreground">{texto}</span>
+      {presenca.logado ? (
+        <form action={presencaAcao.bind(null, itemId, !info.eu_vou, presenca.caminho)}>
+          <button
+            className={`${BTN_PRESENCA} ${
+              info.eu_vou
+                ? "border-border text-muted-foreground hover:border-red-400 hover:text-red-400"
+                : "border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+            }`}
+          >
+            {info.eu_vou ? "Cancelar presença" : "Eu vou"}
+          </button>
+        </form>
+      ) : (
+        <Link
+          href={`/grupo-de-oracao/login?next=${encodeURIComponent(presenca.caminho)}`}
+          className={`${BTN_PRESENCA} border-border hover:border-accent`}
+        >
+          Entre para confirmar
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Itens({ itens, presenca }: { itens: ItemPerfil[]; presenca?: PresencaProps }) {
   return (
     <ul className="space-y-4">
       {itens.map((item) => (
@@ -34,13 +81,22 @@ function Itens({ itens }: { itens: ItemPerfil[] }) {
           {item.descricao && (
             <p className="mt-1 text-sm text-muted-foreground whitespace-pre-line">{item.descricao}</p>
           )}
+          {presenca && item.tipo === "evento" && <Presenca itemId={item.id} presenca={presenca} />}
         </li>
       ))}
     </ul>
   );
 }
 
-export function PaginaPerfil({ perfil }: { perfil: PerfilPublico }) {
+export function PaginaPerfil({
+  perfil,
+  acoes,
+  presenca,
+}: {
+  perfil: PerfilPublico;
+  acoes?: React.ReactNode;
+  presenca?: PresencaProps;
+}) {
   const igreja = perfil.tipo === "igreja";
   const hoje = new Date().toISOString().slice(0, 10);
   const ministerios = perfil.itens.filter((i) => i.tipo === "ministerio");
@@ -82,6 +138,7 @@ export function PaginaPerfil({ perfil }: { perfil: PerfilPublico }) {
               </Link>
             </p>
           )}
+          {acoes}
         </div>
       </header>
 
@@ -103,7 +160,7 @@ export function PaginaPerfil({ perfil }: { perfil: PerfilPublico }) {
 
       {eventos.length > 0 && (
         <Secao titulo="Próximos eventos">
-          <Itens itens={eventos} />
+          <Itens itens={eventos} presenca={presenca} />
         </Secao>
       )}
 
