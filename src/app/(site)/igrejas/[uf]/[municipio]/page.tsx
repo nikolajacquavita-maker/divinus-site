@@ -4,6 +4,11 @@ import { getIgrejasByCidade } from "@/lib/igrejas-data";
 import { CidadeNome } from "@/components/CidadeNome";
 import { IgrejaLista } from "@/components/IgrejaLista";
 import { IgrejasMapa } from "@/components/IgrejasMapa";
+import { IgrejasCadastradas } from "@/components/perfil/IgrejasCadastradas";
+import { listarIgrejasDaUf } from "@/lib/perfis-data";
+import { slugCidade } from "@/lib/slug";
+
+export const revalidate = 0;
 
 function prettify(slug: string) {
   return slug
@@ -29,6 +34,7 @@ export default async function IgrejasMunicipioPage({
   const { uf: ufParam, municipio } = await params;
   const uf = ufParam.toLowerCase();
   const igrejas = getIgrejasByCidade(uf, municipio);
+  const cadastradas = (await listarIgrejasDaUf(uf)).filter((i) => slugCidade(i.cidade) === municipio);
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-14 sm:py-20">
@@ -44,6 +50,8 @@ export default async function IgrejasMunicipioPage({
         <CidadeNome uf={uf} slug={municipio} fallback={prettify(municipio)} />
       </h1>
 
+      <IgrejasCadastradas igrejas={cadastradas} />
+
       {igrejas ? (
         <>
           <p className="mt-4 text-sm text-muted-foreground">
@@ -57,7 +65,7 @@ export default async function IgrejasMunicipioPage({
             <IgrejaLista igrejas={igrejas} />
           </div>
         </>
-      ) : (
+      ) : cadastradas.length > 0 ? null : (
         <p className="mt-6 text-muted-foreground">
           Ainda não temos igrejas cadastradas nessa cidade — estamos mapeando o
           Brasil inteiro aos poucos. Volte em breve.

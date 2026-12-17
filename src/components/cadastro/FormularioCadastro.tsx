@@ -3,7 +3,7 @@
 import { startTransition, useActionState } from "react";
 import { BOTAO } from "./estilos";
 
-export type EstadoCadastro = { erro: string | null };
+export type EstadoCadastro = { erro: string | null; ok?: string };
 
 /**
  * Envia o cadastro sem limpar o formulário quando há erro (o `action` direto do
@@ -33,6 +33,11 @@ export function FormularioCadastro({
       {estado.erro && (
         <p role="alert" className="text-sm text-red-500">
           {estado.erro}
+        </p>
+      )}
+      {estado.ok && !enviando && (
+        <p role="status" className="text-sm text-accent">
+          {estado.ok}
         </p>
       )}
       <button type="submit" disabled={enviando} className={BOTAO}>

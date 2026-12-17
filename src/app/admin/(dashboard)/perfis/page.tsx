@@ -23,6 +23,11 @@ function PerfilCard({ perfil, igreja }: { perfil: Row; igreja?: string }) {
             Igreja: {igreja ?? (perfil.igreja_nome_informado ? `${perfil.igreja_nome_informado} (não cadastrada)` : "não informada")}
           </p>
         )}
+        {perfil.status === "approved" && (
+          <a href={`/${perfil.tipo}/${perfil.id}`} target="_blank" className="text-sm text-accent hover:underline">
+            Ver página ↗
+          </a>
+        )}
         {perfil.endereco && <p className="text-sm">{perfil.endereco}</p>}
         {perfil.horarios && <p className="text-sm whitespace-pre-line">{perfil.horarios}</p>}
         {perfil.cnpj && <p className="text-xs text-muted-foreground">CNPJ {perfil.cnpj}</p>}

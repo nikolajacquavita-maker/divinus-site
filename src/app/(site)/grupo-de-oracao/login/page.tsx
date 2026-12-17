@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { login } from "../actions";
 import { sanitizeNextPath } from "@/lib/auth/next-path";
+import { getCurrentMember } from "@/lib/members-data";
+import { logout } from "../actions";
 
 export const metadata: Metadata = {
   title: "Entrar | Divinus",
@@ -14,6 +16,27 @@ export default async function LoginPage({
 }) {
   const { error, next: rawNext } = await searchParams;
   const next = sanitizeNextPath(rawNext);
+  const member = await getCurrentMember();
+
+  if (member) {
+    return (
+      <div className="mx-auto max-w-sm px-6 py-14 sm:py-20">
+        <p className="text-xs label-caps text-accent">Minha conta</p>
+        <h1 className="font-display mt-2 text-3xl">Olá, {member.name}</h1>
+        <div className="mt-8 flex flex-col gap-3 text-center">
+          <Link href="/meus-perfis" className="border border-accent bg-accent py-3 text-xs label-caps text-accent-foreground">
+            Meus perfis
+          </Link>
+          <Link href="/grupo-de-oracao/meus" className="border border-border py-3 text-xs label-caps hover:border-accent">
+            Meus grupos
+          </Link>
+          <form action={logout}>
+            <button className="w-full py-3 text-xs label-caps text-muted-foreground hover:text-foreground">Sair</button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-sm px-6 py-14 sm:py-20">

@@ -35,7 +35,13 @@ export default async function CadastroPage({
         <p className="mt-6 text-sm text-muted-foreground">
           Sua conta já está ativa. O que você cadastrou passa por aprovação antes de ser publicado.
         </p>
-        <Link href="/" className="mt-8 inline-block border border-border px-6 py-3 text-xs label-caps hover:border-accent">
+        <Link
+          href="/meus-perfis"
+          className="mt-8 block border border-accent bg-accent px-6 py-3 text-xs label-caps text-accent-foreground"
+        >
+          Montar meu perfil
+        </Link>
+        <Link href="/" className="mt-3 inline-block border border-border px-6 py-3 text-xs label-caps hover:border-accent">
           Voltar ao início
         </Link>
       </div>

@@ -278,3 +278,66 @@ export interface BibleBook {
   name: string;
   chapters: string[][];
 }
+
+export type ItemPerfilTipo = "ministerio" | "curso" | "evento";
+
+export interface ItemPerfil {
+  id: string;
+  tipo: ItemPerfilTipo;
+  titulo: string;
+  descricao: string | null;
+  data: string | null;
+  horario: string | null;
+  local: string | null;
+}
+
+interface PerfilComPagina {
+  id: string;
+  tipo: PerfilTipo;
+  nome: string;
+  resumo: string;
+  uf: string;
+  cidade: string;
+  tradicao: string | null;
+  endereco: string | null;
+  horarios: string | null;
+  funcao: string | null;
+  formacao: string | null;
+  foto_url: string | null;
+  capa_url: string | null;
+  contato_telefone: string | null;
+  instagram: string | null;
+  site: string | null;
+  itens: ItemPerfil[];
+}
+
+export interface PerfilPublico extends PerfilComPagina {
+  igreja: { id: string; nome: string } | null;
+  lideres: { id: string; nome: string; funcao: string | null; foto_url: string | null }[];
+}
+
+export interface PerfilEditavel extends PerfilComPagina {
+  status: MemberStatus;
+  cnpj: string | null;
+  igreja_id: string | null;
+  igreja_nome_informado: string | null;
+  vinculo_status: "pending" | "confirmed" | "rejected";
+  pedidos_vinculo: {
+    id: string;
+    nome: string;
+    funcao: string | null;
+    vinculo_status: "pending" | "confirmed" | "rejected";
+  }[];
+}
+
+export type MeuPerfil = Pick<Perfil, "id" | "tipo" | "nome" | "status" | "cidade" | "uf">;
+
+export interface IgrejaCadastrada {
+  id: string;
+  nome: string;
+  cidade: string;
+  endereco: string | null;
+  tradicao: string | null;
+  foto_url: string | null;
+  contato_telefone: string | null;
+}
