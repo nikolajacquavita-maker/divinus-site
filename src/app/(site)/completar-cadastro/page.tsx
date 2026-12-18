@@ -7,6 +7,7 @@ import { BOTAO } from "@/components/cadastro/estilos";
 
 export const metadata: Metadata = {
   title: "Complete seu cadastro | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

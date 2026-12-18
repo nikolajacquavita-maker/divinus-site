@@ -5,6 +5,7 @@ import { GrupoOracaoForm } from "@/components/GrupoOracaoForm";
 
 export const metadata: Metadata = {
   title: "Cadastrar grupo de oração | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

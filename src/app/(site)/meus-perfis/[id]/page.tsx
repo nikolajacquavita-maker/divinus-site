@@ -16,6 +16,7 @@ import { adicionarItem, enviarFoto, removerItem, responder, salvarPerfil } from 
 
 export const metadata: Metadata = {
   title: "Editar perfil | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

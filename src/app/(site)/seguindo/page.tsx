@@ -7,6 +7,7 @@ import { formatarData } from "@/components/perfil/PaginaPerfil";
 
 export const metadata: Metadata = {
   title: "Quem eu sigo | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

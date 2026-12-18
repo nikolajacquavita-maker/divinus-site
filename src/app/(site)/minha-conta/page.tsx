@@ -8,6 +8,7 @@ import { excluirMinhaConta } from "./actions";
 
 export const metadata: Metadata = {
   title: "Minha conta | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

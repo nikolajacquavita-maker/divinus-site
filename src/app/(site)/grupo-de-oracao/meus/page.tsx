@@ -6,6 +6,7 @@ import { mudarVisibilidade, responderPedido } from "../actions";
 
 export const metadata: Metadata = {
   title: "Meus grupos | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

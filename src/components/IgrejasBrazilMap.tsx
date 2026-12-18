@@ -1,4 +1,4 @@
-import { UF_PATHS, MAP_VIEWBOX } from "@/lib/brazil-map-data";
+import { UF_PATHS, MAP_VIEWBOX, MAP_STROKE } from "@/lib/brazil-map-data";
 
 export function IgrejasBrazilMap() {
   return (
@@ -15,7 +15,7 @@ export function IgrejasBrazilMap() {
           <path
             d={d}
             className="fill-card stroke-border transition-colors hover:fill-accent/60"
-            strokeWidth={550}
+            strokeWidth={MAP_STROKE}
           >
             <title>{nome}</title>
           </path>

@@ -7,6 +7,7 @@ import { logout } from "../actions";
 
 export const metadata: Metadata = {
   title: "Entrar | Divinus",
+  robots: { index: false },
 };
 
 export default async function LoginPage({

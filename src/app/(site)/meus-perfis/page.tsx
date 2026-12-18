@@ -6,6 +6,7 @@ import { listarMeusPerfis } from "@/lib/perfis-data";
 
 export const metadata: Metadata = {
   title: "Meus perfis | Divinus",
+  robots: { index: false },
 };
 
 export const revalidate = 0;

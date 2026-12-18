@@ -1,4 +1,4 @@
-import { UF_PATHS, MAP_VIEWBOX } from "@/lib/brazil-map-data";
+import { UF_PATHS, MAP_VIEWBOX, MAP_STROKE } from "@/lib/brazil-map-data";
 import { ESTADOS_DISPONIVEIS, LANCAMENTOS } from "@/lib/estados-data";
 
 export function BrazilMap() {
@@ -26,12 +26,10 @@ export function BrazilMap() {
                     ? "fill-accent/50 stroke-accent transition-opacity hover:opacity-80"
                     : "fill-card stroke-border transition-colors hover:fill-muted"
               }
-              strokeWidth={550}
+              strokeWidth={MAP_STROKE}
             >
-              <title>
-                {nome}
-                {disponivel ? " — disponível" : anunciado ? " — lançamento em breve" : " — em breve"}
-              </title>
+              {/* Um texto só: o React ignora <title> com mais de um pedaço de texto. */}
+              <title>{`${nome}${disponivel ? " — disponível" : anunciado ? " — lançamento em breve" : " — em breve"}`}</title>
             </path>
           </a>
         );

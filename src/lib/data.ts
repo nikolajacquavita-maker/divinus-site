@@ -1,64 +1,72 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { cacheCurto } from "@/lib/cache-curto";
 import type { Challenge, CommunityEvent, Feeling, HeroMessage, Message, Product, ProductUniverse } from "@/lib/types";
 
 const VISIBLE_STATUSES = ["active", "coming_soon"] as const;
 
+// Conteúdo público: guardado por 60 s (ver cache-curto.ts).
+const TTL = 60_000;
+
+const TODOS_OS_UNIVERSOS: ProductUniverse[] = ["water", "performance", "essentials"];
+
 export async function getVisibleUniverses(): Promise<ProductUniverse[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("universe_settings")
-    .select("universe, is_visible");
+  try {
+    return await cacheCurto("universos", TTL, async () => {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase.from("universe_settings").select("universe, is_visible");
+      if (error || !data) throw error ?? new Error("sem dados");
 
-  if (error || !data) {
-    if (error) console.error("getVisibleUniverses", error);
-    // se a tabela ainda não existir (migration não rodada), mostra todas
-    return ["water", "performance", "essentials"];
+      const hidden = new Set(data.filter((row) => !row.is_visible).map((row) => row.universe));
+      return TODOS_OS_UNIVERSOS.filter((u) => !hidden.has(u));
+    });
+  } catch (error) {
+    console.error("getVisibleUniverses", error);
+    // se a tabela ainda não existir (migration não rodada) ou o banco falhar, mostra todas
+    // (essa resposta de emergência não fica em cache)
+    return TODOS_OS_UNIVERSOS;
   }
-
-  const hidden = new Set(
-    data.filter((row) => !row.is_visible).map((row) => row.universe),
-  );
-  return (["water", "performance", "essentials"] as ProductUniverse[]).filter(
-    (u) => !hidden.has(u),
-  );
 }
 
 export async function getActiveProducts(): Promise<Product[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .in("status", VISIBLE_STATUSES)
-    .order("universe", { ascending: true })
-    .order("sort_order", { ascending: true });
+  return cacheCurto("produtos", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .in("status", VISIBLE_STATUSES)
+      .order("universe", { ascending: true })
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("getActiveProducts", error);
-    return [];
-  }
-  return data as Product[];
+    if (error) {
+      console.error("getActiveProducts", error);
+      return [];
+    }
+    return data as Product[];
+  });
 }
 
 export async function getActiveProductsByUniverse(
   universe: ProductUniverse,
 ): Promise<Product[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .in("status", VISIBLE_STATUSES)
-    .eq("universe", universe)
-    .order("sort_order", { ascending: true });
+  return cacheCurto(`produtos:${universe}`, TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .in("status", VISIBLE_STATUSES)
+      .eq("universe", universe)
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("getActiveProductsByUniverse", error);
-    return [];
-  }
-  return data as Product[];
+    if (error) {
+      console.error("getActiveProductsByUniverse", error);
+      return [];
+    }
+    return data as Product[];
+  });
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("products")
     .select("*")
@@ -87,67 +95,75 @@ function dayOfYear(date: Date): number {
 }
 
 export async function getDailyMessage(): Promise<Message | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("is_active", true)
-    .eq("is_daily", true)
-    .order("order_index", { ascending: true });
+  return cacheCurto("mensagens-diarias", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .eq("is_active", true)
+      .eq("is_daily", true)
+      .order("order_index", { ascending: true });
 
-  if (error || !data || data.length === 0) {
-    if (error) console.error("getDailyMessage", error);
-    return null;
-  }
+    if (error || !data || data.length === 0) {
+      if (error) console.error("getDailyMessage", error);
+      return null;
+    }
 
-  const idx = dayOfYear(new Date()) % data.length;
-  return data[idx] as Message;
+    const idx = dayOfYear(new Date()) % data.length;
+    return data[idx] as Message;
+  });
 }
 
 export async function getMessagesByCategory(category: string): Promise<Message[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("messages")
-    .select("*")
-    .eq("is_active", true)
-    .eq("category", category)
-    .order("order_index", { ascending: true });
+  return cacheCurto(`mensagens:${category}`, TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .eq("is_active", true)
+      .eq("category", category)
+      .order("order_index", { ascending: true });
 
-  if (error) {
-    console.error("getMessagesByCategory", error);
-    return [];
-  }
-  return data as Message[];
+    if (error) {
+      console.error("getMessagesByCategory", error);
+      return [];
+    }
+    return data as Message[];
+  });
 }
 
 export async function getActiveChallenges(): Promise<Challenge[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("challenges")
-    .select("*")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
+  return cacheCurto("desafios", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("challenges")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("getActiveChallenges", error);
-    return [];
-  }
-  return data as Challenge[];
+    if (error) {
+      console.error("getActiveChallenges", error);
+      return [];
+    }
+    return data as Challenge[];
+  });
 }
 
 export async function getActiveCommunityEvents(): Promise<CommunityEvent[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("community_events")
-    .select("*")
-    .eq("is_active", true)
-    .order("sort_order", { ascending: true });
+  return cacheCurto("eventos", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("community_events")
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("getActiveCommunityEvents", error);
-    return [];
-  }
-  return data as CommunityEvent[];
+    if (error) {
+      console.error("getActiveCommunityEvents", error);
+      return [];
+    }
+    return data as CommunityEvent[];
+  });
 }
 
 export async function getRandomMessageByCategory(
@@ -158,66 +174,81 @@ export async function getRandomMessageByCategory(
   return messages[Math.floor(Math.random() * messages.length)];
 }
 
-export async function getRandomHeroMessage(): Promise<HeroMessage | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("hero_messages")
-    .select("*")
-    .eq("is_active", true);
+async function listarHeroAtivas(): Promise<HeroMessage[]> {
+  return cacheCurto("hero-ativas", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.from("hero_messages").select("*").eq("is_active", true);
+    if (error) {
+      console.error("listarHeroAtivas", error);
+      return [] as HeroMessage[];
+    }
+    return (data ?? []) as HeroMessage[];
+  });
+}
 
-  if (error || !data || data.length === 0) {
-    if (error) console.error("getRandomHeroMessage", error);
-    return null;
-  }
-  return data[Math.floor(Math.random() * data.length)] as HeroMessage;
+export async function getRandomHeroMessage(): Promise<HeroMessage | null> {
+  const data = await listarHeroAtivas();
+  if (data.length === 0) return null;
+  return data[Math.floor(Math.random() * data.length)];
+}
+
+/** Endereços (slugs) das leituras da home, para o sitemap. */
+export async function getHeroSlugs(): Promise<string[]> {
+  return (await listarHeroAtivas()).map((h) => h.slug).filter((s): s is string => !!s);
 }
 
 export async function getHeroMessageBySlug(slug: string): Promise<HeroMessage | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("hero_messages")
-    .select("*")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
+  return cacheCurto(`hero:${slug}`, TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("hero_messages")
+      .select("*")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
 
-  if (error) {
-    console.error("getHeroMessageBySlug", error);
-    return null;
-  }
-  return data as HeroMessage | null;
+    if (error) {
+      console.error("getHeroMessageBySlug", error);
+      return null;
+    }
+    return data as HeroMessage | null;
+  });
 }
 
 export async function getActiveFeelings(): Promise<Feeling[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("feelings")
-    .select("*")
-    .eq("is_active", true)
-    .order("category", { ascending: true })
-    .order("sort_order", { ascending: true });
+  return cacheCurto("sentimentos", TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("feelings")
+      .select("*")
+      .eq("is_active", true)
+      .order("category", { ascending: true })
+      .order("sort_order", { ascending: true });
 
-  if (error) {
-    console.error("getActiveFeelings", error);
-    return [];
-  }
-  return data as Feeling[];
+    if (error) {
+      console.error("getActiveFeelings", error);
+      return [];
+    }
+    return data as Feeling[];
+  });
 }
 
 export async function getFeelingBySlug(slug: string): Promise<Feeling | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("feelings")
-    .select("*")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle();
+  return cacheCurto(`sentimento:${slug}`, TTL, async () => {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("feelings")
+      .select("*")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
 
-  if (error) {
-    console.error("getFeelingBySlug", error);
-    return null;
-  }
-  return data as Feeling | null;
+    if (error) {
+      console.error("getFeelingBySlug", error);
+      return null;
+    }
+    return data as Feeling | null;
+  });
 }
 
 export async function getRandomOtherFeeling(excludeSlug: string): Promise<Feeling | null> {
