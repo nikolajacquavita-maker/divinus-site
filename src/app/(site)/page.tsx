@@ -40,11 +40,18 @@ export default async function HomePage() {
     getVisibleUniverses(),
   ]);
 
-  const counts: Record<string, number> = {
-    water: water.length,
-    performance: performance.length,
-    essentials: essentials.length,
-  };
+  const porUniverso = { water, performance, essentials };
+
+  // "2 produtos disponíveis · 1 lançamento em breve": só o que é verdade para cada linha.
+  function situacao(universo: keyof typeof porUniverso) {
+    const lista = porUniverso[universo];
+    const ativos = lista.filter((p) => p.status === "active").length;
+    const embreve = lista.length - ativos;
+    const partes: string[] = [];
+    if (ativos > 0) partes.push(`${ativos} ${ativos === 1 ? "produto disponível" : "produtos disponíveis"}`);
+    if (embreve > 0) partes.push(`${embreve} ${embreve === 1 ? "lançamento em breve" : "lançamentos em breve"}`);
+    return partes.length > 0 ? partes.join(" · ") : "Em breve";
+  }
 
   const universes = UNIVERSES.filter((u) => visibleUniverses.includes(u.value));
 
@@ -147,7 +154,7 @@ export default async function HomePage() {
                   ))}
                 </ul>
                 <p className="mt-6 text-xs text-muted-foreground">
-                  {counts[u.value]} produto(s) disponível(is) agora
+                  {situacao(u.value)}
                 </p>
                 <span className="mt-6 inline-block text-xs label-caps text-accent group-hover:underline">
                   Ver a linha →

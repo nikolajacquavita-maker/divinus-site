@@ -12,6 +12,7 @@ import {
 import { exigirMembroDeGrupos } from "@/lib/exigir-membro";
 import { sanitizeNextPath } from "@/lib/auth/next-path";
 import { notificarAdmin } from "@/lib/notify";
+import { lerFotoJpeg, salvarFotoGrupo } from "@/lib/foto-upload";
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -38,10 +39,18 @@ export async function submitGroup(formData: FormData) {
   const endereco = String(formData.get("endereco") ?? "").trim();
   const horario = String(formData.get("horario") ?? "").trim();
   const descricao = String(formData.get("descricao") ?? "").trim();
-  const fotoUrl = String(formData.get("foto_url") ?? "").trim() || null;
 
   if (!uf || !cidade || !endereco || !horario || !descricao) {
     redirect("/grupo-de-oracao/novo?error=Preencha todos os campos.");
+  }
+
+  const foto = await lerFotoJpeg(formData, "foto");
+  if (foto.erro) redirect(`/grupo-de-oracao/novo?error=${encodeURIComponent(foto.erro)}`);
+  let fotoUrl: string | null = null;
+  if (foto.bytes) {
+    const guardada = await salvarFotoGrupo(foto.bytes);
+    if (guardada.erro) redirect(`/grupo-de-oracao/novo?error=${encodeURIComponent(guardada.erro)}`);
+    fotoUrl = guardada.url;
   }
 
   const visibilidade = formData.get("visibilidade") === "publico" ? "publico" : "privado";

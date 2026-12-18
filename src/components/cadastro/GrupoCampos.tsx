@@ -1,39 +1,47 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useRef, useState } from "react";
+import { reduzirImagem } from "@/lib/reduzir-imagem";
 import { LocalCampos } from "./LocalCampos";
 import { CAMPO, ROTULO } from "./estilos";
 
-/** Campos de um grupo de oração, usados no cadastro e em "cadastrar meu grupo". */
-export function GrupoCampos() {
-  const [fotoUrl, setFotoUrl] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+const LIMITE_FOTO_BYTES = 800_000;
 
-  async function enviarFoto(input: HTMLInputElement) {
+/**
+ * Campos de um grupo de oração, usados no cadastro e em "cadastrar meu grupo".
+ * A foto é reduzida aqui e vai junto com o formulário; o servidor confere e guarda.
+ */
+export function GrupoCampos() {
+  const [previa, setPrevia] = useState<string | null>(null);
+  const [processando, setProcessando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const campoFoto = useRef<HTMLInputElement>(null);
+
+  async function escolherFoto(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) return;
-    setEnviando(true);
+    setProcessando(true);
     setErro(null);
-    // Impede o envio do formulário enquanto a foto sobe.
-    input.setCustomValidity("Aguarde o envio da foto.");
-    const supabase = createClient();
-
+    // Impede o envio do formulário enquanto a foto é preparada.
+    input.setCustomValidity("Aguarde a foto ser preparada.");
     try {
-      const path = `${crypto.randomUUID()}-${file.name}`;
-      const { error } = await supabase.storage
-        .from("grupo-oracao-fotos")
-        .upload(path, file, { cacheControl: "3600", upsert: false });
-      if (error) throw error;
-
-      const { data } = supabase.storage.from("grupo-oracao-fotos").getPublicUrl(path);
-      setFotoUrl(data.publicUrl);
-    } catch (err) {
-      setErro(err instanceof Error ? err.message : "Falha ao enviar a foto.");
+      const reduzida = await reduzirImagem(file, 1280, LIMITE_FOTO_BYTES);
+      const dados = new DataTransfer();
+      dados.items.add(new File([reduzida], "fachada.jpg", { type: "image/jpeg" }));
+      if (campoFoto.current) campoFoto.current.files = dados.files;
+      setPrevia((anterior) => {
+        if (anterior) URL.revokeObjectURL(anterior);
+        return URL.createObjectURL(reduzida);
+      });
+    } catch {
+      if (campoFoto.current) campoFoto.current.value = "";
+      setPrevia(null);
+      setErro("Não foi possível usar essa imagem. Tente outra, em JPG ou PNG.");
     } finally {
+      // O seletor visível não tem nome: só a foto já reduzida segue no formulário.
+      input.value = "";
       input.setCustomValidity("");
-      setEnviando(false);
+      setProcessando(false);
     }
   }
 
@@ -44,16 +52,16 @@ export function GrupoCampos() {
         <input
           type="file"
           accept="image/*"
-          onChange={(e) => enviarFoto(e.currentTarget)}
+          onChange={(e) => escolherFoto(e.currentTarget)}
           className="mt-2 block w-full text-sm"
         />
-        {enviando && <p className="mt-1 text-xs text-muted-foreground">Enviando...</p>}
+        <input ref={campoFoto} type="file" name="foto" hidden tabIndex={-1} />
+        {processando && <p className="mt-1 text-xs text-muted-foreground">Preparando a foto...</p>}
         {erro && <p className="mt-1 text-xs text-red-500">{erro}</p>}
-        {fotoUrl && (
+        {previa && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={fotoUrl} alt="Prévia da fachada" className="mt-3 aspect-[4/3] w-40 object-cover" />
+          <img src={previa} alt="Prévia da fachada" className="mt-3 aspect-[4/3] w-40 object-cover" />
         )}
-        <input type="hidden" name="foto_url" value={fotoUrl ?? ""} />
       </div>
 
       <LocalCampos />

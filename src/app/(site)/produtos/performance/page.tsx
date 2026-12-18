@@ -50,7 +50,7 @@ export default async function PerformancePage() {
           </div>
           <Link href="/produtos/estados/sp" className="group block">
             <p className="text-xs label-caps text-muted-foreground">
-              Modelo de exemplo — disponível agora
+              Já disponível
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -8,6 +8,7 @@ import { sanitizeNextPath } from "@/lib/auth/next-path";
 import { lerPerfilCadastro } from "@/lib/cadastro";
 import { cpfValido } from "@/lib/cpf";
 import { notificarAdmin } from "@/lib/notify";
+import { lerFotoJpeg, salvarFotoGrupo } from "@/lib/foto-upload";
 import type { EstadoCadastro } from "@/components/cadastro/FormularioCadastro";
 
 export async function cadastrar(_anterior: EstadoCadastro, formData: FormData): Promise<EstadoCadastro> {
@@ -15,6 +16,10 @@ export async function cadastrar(_anterior: EstadoCadastro, formData: FormData): 
   const perfil = lerPerfilCadastro(campo("perfil")) ?? "seguidor";
   const next = sanitizeNextPath(campo("next"));
   let member = await getCurrentMember();
+
+  // Confere a foto do grupo antes de criar a conta, para não deixar cadastro pela metade.
+  const foto = perfil === "grupo" ? await lerFotoJpeg(formData, "foto") : { bytes: null, erro: null };
+  if (foto.erro) return { erro: foto.erro };
 
   if (!member) {
     const cpf = campo("cpf");
@@ -50,13 +55,19 @@ export async function cadastrar(_anterior: EstadoCadastro, formData: FormData): 
   let erro: string | null;
 
   if (perfil === "grupo") {
+    let fotoUrl: string | null = null;
+    if (foto.bytes) {
+      const guardada = await salvarFotoGrupo(foto.bytes);
+      if (guardada.erro) return { erro: guardada.erro };
+      fotoUrl = guardada.url;
+    }
     ({ error: erro } = await submitPrayerGroup(member.id, {
       uf,
       cidade,
       endereco: campo("endereco"),
       horario: campo("horario"),
       descricao: campo("descricao"),
-      fotoUrl: campo("foto_url") || null,
+      fotoUrl,
       visibilidade: campo("visibilidade") === "publico" ? "publico" : "privado",
     }));
   } else {

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { UNIVERSES } from "@/lib/types";
+import { getVisibleUniverses } from "@/lib/data";
 
-export function Footer() {
+export async function Footer() {
+  const visiveis = await getVisibleUniverses();
   return (
     <footer className="border-t border-border">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 md:grid-cols-4">
@@ -14,7 +16,7 @@ export function Footer() {
         <div>
           <p className="text-xs label-caps text-muted-foreground">Universos</p>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            {UNIVERSES.map((u) => (
+            {UNIVERSES.filter((u) => visiveis.includes(u.value)).map((u) => (
               <li key={u.value}>{u.label}</li>
             ))}
           </ul>
@@ -31,6 +33,7 @@ export function Footer() {
             <li><Link href="/comunidade" className="hover:text-foreground">Comunidade</Link></li>
             <li><Link href="/biblia" className="hover:text-foreground">Bíblia</Link></li>
             <li><Link href="/meus-perfis" className="hover:text-foreground">Meus perfis</Link></li>
+            <li><Link href="/minha-conta" className="hover:text-foreground">Minha conta</Link></li>
           </ul>
         </div>
         <div>
