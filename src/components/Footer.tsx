@@ -62,6 +62,7 @@ export async function Footer() {
             <li><Link href="/leitura-dinamica" className="hover:text-foreground">Leitura Dinâmica</Link></li>
             <li><Link href="/comunidade" className="hover:text-foreground">Comunidade</Link></li>
             <li><Link href="/biblia" className="hover:text-foreground">Bíblia</Link></li>
+            <li><Link href="/quem-somos" className="hover:text-foreground">Quem somos</Link></li>
             <li><Link href="/meus-perfis" className="hover:text-foreground">Meus perfis</Link></li>
             <li><Link href="/minha-conta" className="hover:text-foreground">Minha conta</Link></li>
           </ul>

@@ -18,6 +18,7 @@ const PAGINAS_FIXAS = [
   "/grupo-de-oracao",
   "/leitura-dinamica",
   "/biblia",
+  "/quem-somos",
   "/cadastro",
   "/politica-de-privacidade",
 ];
