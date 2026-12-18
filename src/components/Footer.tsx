@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { UNIVERSES } from "@/lib/types";
 import { getVisibleUniverses } from "@/lib/data";
+import {
+  SITE_EMAIL,
+  SITE_INSTAGRAM_URL,
+  SITE_INSTAGRAM_USUARIO,
+  SITE_WHATSAPP_TEXTO,
+  SITE_WHATSAPP_URL,
+} from "@/lib/site";
 
 export async function Footer() {
   const visiveis = await getVisibleUniverses();
@@ -12,6 +19,29 @@ export async function Footer() {
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
             Produto → mensagem → reflexão → comunidade → transformação.
           </p>
+          <p className="mt-8 text-xs label-caps text-muted-foreground">Fale com a gente</p>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li>
+              <a
+                href={SITE_INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-foreground"
+              >
+                Instagram @{SITE_INSTAGRAM_USUARIO}
+              </a>
+            </li>
+            <li>
+              <a href={SITE_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                WhatsApp {SITE_WHATSAPP_TEXTO}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE_EMAIL}`} className="break-all hover:text-foreground">
+                {SITE_EMAIL}
+              </a>
+            </li>
+          </ul>
         </div>
         <div>
           <p className="text-xs label-caps text-muted-foreground">Universos</p>

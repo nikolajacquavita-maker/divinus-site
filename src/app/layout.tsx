@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
-import { SITE_DESCRICAO, SITE_NOME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRICAO, SITE_EMAIL, SITE_INSTAGRAM_URL, SITE_NOME, SITE_URL } from "@/lib/site";
 
 const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-display-serif",
@@ -35,6 +35,16 @@ export const metadata: Metadata = {
   },
 };
 
+const DADOS_ORGANIZACAO = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NOME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon-512.png`,
+  email: SITE_EMAIL,
+  sameAs: [SITE_INSTAGRAM_URL],
+};
+
 export const viewport: Viewport = {
   themeColor: "#faf9f6",
 };
@@ -46,6 +56,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${cormorantGaramond.variable} ${jost.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <script
+          type="application/ld+json"
+          // Conteúdo fixo escrito por nós (sem dado de usuário), por isso é seguro.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_ORGANIZACAO) }}
+        />
         {children}
       </body>
     </html>
