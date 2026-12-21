@@ -71,7 +71,7 @@ export async function Avaliacoes({ perfilId, caminho }: { perfilId: string; cami
 
         {!member && (
           <p className="mt-4 text-sm">
-            <Link href={`/grupo-de-oracao/login?next=${proximo}`} className="text-accent hover:underline">
+            <Link href={`/grupo-de-oracao/login?next=${proximo}`} rel="nofollow" className="text-accent hover:underline">
               Entre na sua conta
             </Link>{" "}
             ou{" "}

@@ -36,7 +36,7 @@ export function SeguirPerfil({
           </form>
         ) : (
           <Link
-            href={`/grupo-de-oracao/login?next=${encodeURIComponent(caminho)}`}
+            href={`/grupo-de-oracao/login?next=${encodeURIComponent(caminho)}`} rel="nofollow"
             className={`${BTN} border-accent bg-accent text-accent-foreground hover:opacity-90`}
           >
             Entre para seguir

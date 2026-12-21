@@ -75,7 +75,7 @@ export default async function CadastroPage({
         {!member && (
           <p className="mt-6 text-center text-xs text-muted-foreground">
             Já tem conta?{" "}
-            <Link href={`/grupo-de-oracao/login?next=${nextParam}`} className="text-accent hover:underline">
+            <Link href={`/grupo-de-oracao/login?next=${nextParam}`} rel="nofollow" className="text-accent hover:underline">
               Entrar
             </Link>
           </p>
@@ -110,14 +110,14 @@ export default async function CadastroPage({
           <p className="mt-4 text-sm text-muted-foreground">
             Já tem conta?{" "}
             <Link
-              href={`/grupo-de-oracao/login?next=${encodeURIComponent(nextGoogle)}`}
+              href={`/grupo-de-oracao/login?next=${encodeURIComponent(nextGoogle)}`} rel="nofollow"
               className="text-accent underline"
             >
               Entrar
             </Link>
           </p>
           <a
-            href={`/api/auth/google/login?next=${encodeURIComponent(nextGoogle)}`}
+            href={`/api/auth/google/login?next=${encodeURIComponent(nextGoogle)}`} rel="nofollow"
             className="mt-8 flex w-full items-center justify-center border border-border py-3 text-xs label-caps transition-colors hover:border-accent"
           >
             Cadastrar com Google

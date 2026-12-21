@@ -28,7 +28,7 @@ export default async function GrupoOracaoPage() {
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
-            href="/grupo-de-oracao/login?next=%2Fgrupo-de-oracao"
+            href="/grupo-de-oracao/login?next=%2Fgrupo-de-oracao" rel="nofollow"
             className="border border-accent bg-accent px-6 py-3 text-xs label-caps text-accent-foreground hover:opacity-90 transition-opacity"
           >
             Entrar

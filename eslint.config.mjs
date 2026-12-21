@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Cloudflare build output:
     ".open-next/**",
     ".wrangler/**",
+    // Porta de entrada do Cloudflare (importa arquivo gerado no build):
+    "worker.ts",
   ]),
 ]);
 

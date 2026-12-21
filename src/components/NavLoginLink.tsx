@@ -14,7 +14,7 @@ export function NavLoginLink({
   const href = `/grupo-de-oracao/login?next=${encodeURIComponent(pathname || "/")}`;
 
   return (
-    <Link href={href} onClick={onClick} className={className}>
+    <Link href={href} onClick={onClick} className={className} rel="nofollow">
       Login
     </Link>
   );

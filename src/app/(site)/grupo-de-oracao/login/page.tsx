@@ -87,7 +87,7 @@ export default async function LoginPage({
       </div>
 
       <a
-        href={`/api/auth/google/login?next=${encodeURIComponent(next)}`}
+        href={`/api/auth/google/login?next=${encodeURIComponent(next)}`} rel="nofollow"
         className="mt-6 flex w-full items-center justify-center gap-2 border border-border py-3 text-xs label-caps hover:border-accent transition-colors"
       >
         Entrar com Google

@@ -57,7 +57,7 @@ function Presenca({ itemId, presenca }: { itemId: string; presenca: PresencaProp
         </form>
       ) : (
         <Link
-          href={`/grupo-de-oracao/login?next=${encodeURIComponent(presenca.caminho)}`}
+          href={`/grupo-de-oracao/login?next=${encodeURIComponent(presenca.caminho)}`} rel="nofollow"
           className={`${BTN_PRESENCA} border-border hover:border-accent`}
         >
           Entre para confirmar
