@@ -2,7 +2,7 @@
 export const SITE_URL = "https://divinusbr.com";
 export const SITE_NOME = "Divinus";
 export const SITE_DESCRICAO =
-  "Água, roupas de performance e essenciais que carregam uma mensagem: um versículo, uma reflexão, um QR Code que leva à mensagem certa para o seu momento.";
+  "Chegou numa cidade nova? Encontre igrejas, líderes e grupos de oração de quem compartilha a sua fé. Para quem tem curiosidade, uma mensagem simples para o seu momento.";
 
 /** Contatos oficiais (rodapé, política de privacidade e dados do Google). */
 export const SITE_EMAIL = "nikolaj.acquavita@gmail.com";

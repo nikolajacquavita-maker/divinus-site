@@ -31,6 +31,45 @@ const UNIVERSE_COPY: Record<
   },
 };
 
+const PARA_QUEM = [
+  {
+    titulo: "Cheguei e quero me conectar",
+    texto:
+      "Mudou de cidade? Veja igrejas e líderes perto de você, os horários e eventos de cada uma, confirme presença e siga quem você quer acompanhar.",
+    href: "/igrejas",
+    chamada: "Encontrar uma igreja",
+  },
+  {
+    titulo: "Tenho curiosidade",
+    texto:
+      "Não acredita, ou ainda não sabe em que acreditar? Escolha o que você está sentindo e leia uma mensagem simples, sem pressão e sem compromisso.",
+    href: "/sentimentos",
+    chamada: "Ler uma mensagem",
+  },
+  {
+    titulo: "Quero viver a fé no dia a dia",
+    texto:
+      "Participe de grupos de oração, acompanhe a comunidade e leia a Bíblia com o seu progresso marcado.",
+    href: "/grupo-de-oracao",
+    chamada: "Ver grupos de oração",
+  },
+];
+
+const PASSOS = [
+  {
+    titulo: "Encontre",
+    texto: "Igrejas, líderes e grupos de oração aprovados, perto de onde você está agora.",
+  },
+  {
+    titulo: "Conecte-se",
+    texto: "Confirme presença nos encontros, siga quem você quer acompanhar e conheça a comunidade.",
+  },
+  {
+    titulo: "Caminhe",
+    texto: "Uma mensagem para cada momento, a Bíblia para ler com calma, e a fé vivida no dia a dia.",
+  },
+];
+
 export default async function HomePage() {
   const [water, performance, essentials, heroMessage, visibleUniverses] = await Promise.all([
     getActiveProductsByUniverse("water"),
@@ -73,49 +112,113 @@ export default async function HomePage() {
           }}
         />
         <div className="mx-auto flex max-w-4xl flex-col items-center px-6 py-28 text-center text-deep-foreground sm:py-36 md:py-44">
-          <h1 className="font-display label-caps text-5xl sm:text-6xl md:text-7xl">Divinus</h1>
-          {heroMessage ? (
+          <p className="font-display label-caps text-2xl sm:text-3xl">Divinus</p>
+          <h1 className="font-display mt-8 text-4xl sm:text-5xl md:text-6xl">
+            Chegou numa cidade nova? Sua fé não precisa ficar sozinha.
+          </h1>
+          <p className="mt-6 max-w-2xl text-base text-deep-foreground/85 sm:text-lg">
+            Encontre igrejas, líderes e grupos de oração de quem compartilha a sua fé. E se você só tem curiosidade, a
+            porta também está aberta.
+          </p>
+
+          <div className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
             <Link
-              href={`/leitura/${heroMessage.slug}`}
-              className="group mt-8 max-w-xl"
+              href="/igrejas"
+              className="border border-sand bg-sand px-6 py-3 text-xs label-caps text-deep transition-colors hover:bg-transparent hover:text-sand"
             >
-              <p className="text-base text-deep-foreground/85 underline decoration-deep-foreground/30 underline-offset-4 transition-colors group-hover:text-deep-foreground group-hover:decoration-deep-foreground sm:text-lg">
+              Encontrar uma igreja perto de mim
+            </Link>
+            <Link
+              href="/sentimentos"
+              className="border border-deep-foreground/50 px-6 py-3 text-xs label-caps text-deep-foreground transition-colors hover:border-sand hover:text-sand"
+            >
+              Só estou curioso
+            </Link>
+          </div>
+
+          {heroMessage && (
+            <Link href={`/leitura/${heroMessage.slug}`} className="group mt-14 max-w-xl">
+              <p className="text-xs label-caps text-sand/80">Uma mensagem para hoje</p>
+              <p className="mt-3 text-sm text-deep-foreground/80 underline decoration-deep-foreground/30 underline-offset-4 transition-colors group-hover:text-deep-foreground group-hover:decoration-deep-foreground sm:text-base">
                 {heroMessage.text}
               </p>
             </Link>
-          ) : (
-            <p className="mt-8 max-w-xl text-base text-deep-foreground/85 sm:text-lg">
-              Você não recebeu esta mensagem por acaso.
-            </p>
           )}
+        </div>
+      </section>
 
+      {/* PARA QUEM */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+          <p className="text-xs label-caps text-accent">Para quem a Divinus existe</p>
+          <div className="mt-10 grid gap-10 md:grid-cols-3">
+            {PARA_QUEM.map((p, i) => (
+              <div key={p.titulo} className="flex flex-col">
+                <p className="text-xs label-caps text-muted-foreground">{String(i + 1).padStart(2, "0")}</p>
+                <h2 className="font-display mt-2 text-2xl">{p.titulo}</h2>
+                <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.texto}</p>
+                <Link href={p.href} className="mt-5 text-xs label-caps text-accent hover:underline">
+                  {p.chamada} →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* COMO FUNCIONA */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+          <p className="text-xs label-caps text-muted-foreground">Um movimento, não uma loja</p>
+          <h2 className="font-display mt-4 max-w-3xl text-3xl md:text-4xl">
+            Ninguém precisa começar sozinho. A gente caminha junto, um passo de cada vez.
+          </h2>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3">
+            {PASSOS.map((c, i) => (
+              <li key={c.titulo}>
+                <p className="text-xs label-caps text-accent">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display mt-2 text-2xl">{c.titulo}</p>
+                <p className="mt-3 text-sm text-muted-foreground">{c.texto}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* SENTIMENTOS */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
+          <p className="text-xs label-caps text-accent">O que você está sentindo hoje?</p>
+          <h2 className="font-display mt-4 text-3xl md:text-4xl">
+            Ansiedade, luto, culpa, propósito. Escolha o que pesa de verdade, e leia algo pensado pro seu corpo, sua
+            mente e seu espírito.
+          </h2>
           <Link
             href="/sentimentos"
-            className="mt-8 text-xs label-caps text-sand hover:text-sand/80 transition-colors"
+            className="mt-8 inline-block border border-accent px-6 py-3 text-xs label-caps text-accent transition-colors hover:bg-accent hover:text-accent-foreground"
           >
-            Você não precisa correr sozinho →
+            Encontrar meu sentimento
           </Link>
         </div>
       </section>
 
-      {/* MOVIMENTO */}
-      <section className="flex min-h-dvh items-center justify-center">
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
-          <p className="text-xs label-caps text-accent">Um movimento, não uma loja</p>
+      {/* A MENSAGEM VAI COM VOCÊ */}
+      {universes.length > 0 && (
+        <section className="mx-auto max-w-3xl px-6 pt-16 text-center sm:pt-24">
+          <p className="text-xs label-caps text-accent">A mensagem vai com você</p>
           <h2 className="font-display mt-4 text-3xl md:text-4xl">
-            A Divinus nasceu com um propósito: levar sua mensagem espiritual além
-            das fronteiras, alcançando lugares e corações inatingidos.
+            Na água que você bebe. Na roupa que você veste. No esporte. Na rotina.
           </h2>
           <p className="mt-6 text-muted-foreground">
-            Na água que você bebe. Na roupa que você veste. No esporte. Na rotina. Nos
-            momentos em que você mais precisa lembrar quem você é.
+            Todo produto Divinus tem um QR Code que leva à mensagem daquela peça. O produto é apenas o meio. O
+            verdadeiro produto é a mensagem.
           </p>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* UNIVERSOS */}
       {universes.length > 0 && (
-      <section className="flex min-h-dvh items-center border-t border-border">
+      <section className="mt-12 pb-16 sm:pb-24">
         <div
           className={`mx-auto grid w-full max-w-6xl gap-px bg-border ${
             universes.length === 1
@@ -167,50 +270,27 @@ export default async function HomePage() {
       </section>
       )}
 
-      {/* EXPLORE OS PRODUTOS */}
-      <section className="flex min-h-dvh items-center justify-center border-t border-border">
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-20">
-          <Link
-            href="/produtos"
-            className="inline-block border border-accent px-6 py-3 text-xs label-caps text-accent hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            Explore os produtos
-          </Link>
-        </div>
-      </section>
-
-      {/* SENTIMENTOS */}
-      <section className="flex min-h-dvh items-center justify-center border-t border-border">
+      {/* FECHAMENTO */}
+      <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
-          <p className="text-xs label-caps text-accent">O que você está sentindo hoje?</p>
-          <h2 className="font-display mt-4 text-3xl md:text-4xl">
-            Ansiedade, luto, culpa, propósito. Escolha o que pesa de verdade —
-            e leia algo pensado pro seu corpo, sua mente e seu espírito.
-          </h2>
-          <Link
-            href="/sentimentos"
-            className="mt-8 inline-block border border-accent px-6 py-3 text-xs label-caps text-accent hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            Encontrar meu sentimento
-          </Link>
-        </div>
-      </section>
-
-      {/* HISTÓRIAS REAIS */}
-      <section className="flex min-h-dvh items-center justify-center border-t border-border">
-        <div className="mx-auto max-w-2xl px-6 py-16 text-center sm:py-24">
-          <h2 className="font-display text-2xl sm:text-3xl">
-            O produto é apenas o meio. O verdadeiro produto é a mensagem.
-          </h2>
-        </div>
-      </section>
-
-      {/* PROPÓSITO / QR */}
-      <section className="flex min-h-dvh items-center justify-center border-t border-border bg-card">
-        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
-          <h2 className="font-display text-3xl sm:text-4xl">
-            O físico abre o digital, e o digital devolve sentido ao físico.
-          </h2>
+          <h2 className="font-display text-3xl sm:text-4xl">Comece por onde você está</h2>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <Link
+              href="/igrejas"
+              className="border border-accent px-6 py-3 text-xs label-caps text-accent transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              Encontrar uma igreja
+            </Link>
+            <Link href="/sentimentos" className="border border-border px-6 py-3 text-xs label-caps hover:border-accent">
+              O que você está sentindo hoje?
+            </Link>
+            <Link href="/produtos" className="border border-border px-6 py-3 text-xs label-caps hover:border-accent">
+              Conhecer os produtos
+            </Link>
+            <Link href="/quem-somos" className="border border-border px-6 py-3 text-xs label-caps hover:border-accent">
+              Quem somos
+            </Link>
+          </div>
         </div>
       </section>
     </>
