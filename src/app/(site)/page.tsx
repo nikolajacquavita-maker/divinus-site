@@ -111,45 +111,60 @@ export default async function HomePage() {
               "linear-gradient(180deg, oklch(14.5% 0.004 60 / 0.55) 0%, oklch(14.5% 0.004 60 / 0.75) 55%, oklch(14.5% 0.004 60 / 0.95) 100%)",
           }}
         />
-        <div className="mx-auto flex max-w-4xl flex-col items-center px-6 py-28 text-center text-deep-foreground sm:py-36 md:py-44">
-          <p className="font-display label-caps text-2xl sm:text-3xl">Divinus</p>
-          <h1 className="font-display mt-8 text-4xl sm:text-5xl md:text-6xl">
+        <div className="mx-auto flex max-w-4xl flex-col items-center px-6 py-24 text-center text-deep-foreground sm:py-32">
+          <h1 className="font-display label-caps text-2xl sm:text-3xl">Divinus</h1>
+          {heroMessage ? (
+            <Link href={`/leitura/${heroMessage.slug}`} className="group mt-10 max-w-3xl">
+              <p className="text-xs label-caps text-sand/80">Uma mensagem para você hoje</p>
+              <p className="font-display mt-5 text-3xl leading-snug transition-colors group-hover:text-sand sm:text-4xl md:text-5xl">
+                {heroMessage.text}
+              </p>
+              <span className="mt-6 inline-block text-xs label-caps text-sand group-hover:underline">
+                Ler a reflexão →
+              </span>
+            </Link>
+          ) : (
+            <p className="font-display mt-10 max-w-3xl text-3xl leading-snug sm:text-4xl md:text-5xl">
+              Você não recebeu esta mensagem por acaso.
+            </p>
+          )}
+        </div>
+        <p className="absolute inset-x-0 bottom-10 text-center text-xs label-caps text-deep-foreground/60">
+          Role para baixo ↓
+        </p>
+      </section>
+
+      {/* FORASTEIRO */}
+      <section className="flex min-h-dvh items-center justify-center border-b border-border">
+        <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
+          <p className="text-xs label-caps text-accent">Bem-vindo à Divinus</p>
+          <h2 className="font-display mt-4 text-4xl sm:text-5xl">
             Chegou numa cidade nova? Sua fé não precisa ficar sozinha.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base text-deep-foreground/85 sm:text-lg">
+          </h2>
+          <p className="mt-8 text-lg text-muted-foreground">
             Encontre igrejas, líderes e grupos de oração de quem compartilha a sua fé. E se você só tem curiosidade, a
             porta também está aberta.
           </p>
-
-          <div className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+          <div className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
             <Link
               href="/igrejas"
-              className="border border-sand bg-sand px-6 py-3 text-xs label-caps text-deep transition-colors hover:bg-transparent hover:text-sand"
+              className="border border-accent bg-accent px-6 py-3 text-xs label-caps text-accent-foreground transition-colors hover:bg-transparent hover:text-accent"
             >
               Encontrar uma igreja perto de mim
             </Link>
             <Link
               href="/sentimentos"
-              className="border border-deep-foreground/50 px-6 py-3 text-xs label-caps text-deep-foreground transition-colors hover:border-sand hover:text-sand"
+              className="border border-border px-6 py-3 text-xs label-caps transition-colors hover:border-accent"
             >
               Só estou curioso
             </Link>
           </div>
-
-          {heroMessage && (
-            <Link href={`/leitura/${heroMessage.slug}`} className="group mt-14 max-w-xl">
-              <p className="text-xs label-caps text-sand/80">Uma mensagem para hoje</p>
-              <p className="mt-3 text-sm text-deep-foreground/80 underline decoration-deep-foreground/30 underline-offset-4 transition-colors group-hover:text-deep-foreground group-hover:decoration-deep-foreground sm:text-base">
-                {heroMessage.text}
-              </p>
-            </Link>
-          )}
         </div>
       </section>
 
       {/* PARA QUEM */}
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+      <section className="flex min-h-dvh items-center border-b border-border">
+        <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:py-24">
           <p className="text-xs label-caps text-accent">Para quem a Divinus existe</p>
           <div className="mt-10 grid gap-10 md:grid-cols-3">
             {PARA_QUEM.map((p, i) => (
@@ -167,8 +182,8 @@ export default async function HomePage() {
       </section>
 
       {/* COMO FUNCIONA */}
-      <section className="border-b border-border bg-card">
-        <div className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+      <section className="flex min-h-dvh items-center border-b border-border bg-card">
+        <div className="mx-auto w-full max-w-5xl px-6 py-16 sm:py-24">
           <p className="text-xs label-caps text-muted-foreground">Um movimento, não uma loja</p>
           <h2 className="font-display mt-4 max-w-3xl text-3xl md:text-4xl">
             Ninguém precisa começar sozinho. A gente caminha junto, um passo de cada vez.
@@ -186,7 +201,7 @@ export default async function HomePage() {
       </section>
 
       {/* SENTIMENTOS */}
-      <section className="border-b border-border">
+      <section className="flex min-h-dvh items-center justify-center border-b border-border">
         <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
           <p className="text-xs label-caps text-accent">O que você está sentindo hoje?</p>
           <h2 className="font-display mt-4 text-3xl md:text-4xl">
@@ -202,9 +217,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* A MENSAGEM VAI COM VOCÊ */}
+      {/* UNIVERSOS */}
       {universes.length > 0 && (
-        <section className="mx-auto max-w-3xl px-6 pt-16 text-center sm:pt-24">
+      <section className="flex min-h-dvh flex-col justify-center border-b border-border">
+        <div className="mx-auto max-w-3xl px-6 py-12 text-center sm:py-16">
           <p className="text-xs label-caps text-accent">A mensagem vai com você</p>
           <h2 className="font-display mt-4 text-3xl md:text-4xl">
             Na água que você bebe. Na roupa que você veste. No esporte. Na rotina.
@@ -213,12 +229,7 @@ export default async function HomePage() {
             Todo produto Divinus tem um QR Code que leva à mensagem daquela peça. O produto é apenas o meio. O
             verdadeiro produto é a mensagem.
           </p>
-        </section>
-      )}
-
-      {/* UNIVERSOS */}
-      {universes.length > 0 && (
-      <section className="mt-12 pb-16 sm:pb-24">
+        </div>
         <div
           className={`mx-auto grid w-full max-w-6xl gap-px bg-border ${
             universes.length === 1
@@ -271,7 +282,7 @@ export default async function HomePage() {
       )}
 
       {/* FECHAMENTO */}
-      <section className="border-t border-border bg-card">
+      <section className="flex min-h-dvh items-center justify-center bg-card">
         <div className="mx-auto max-w-3xl px-6 py-16 text-center sm:py-24">
           <h2 className="font-display text-3xl sm:text-4xl">Comece por onde você está</h2>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap">
