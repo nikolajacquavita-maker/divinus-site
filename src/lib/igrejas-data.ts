@@ -1,4 +1,5 @@
 import type { Igreja } from "./types";
+import { slugCidade } from "./slug";
 
 /**
  * Dados reais levantados via pesquisa (site da Diocese de Araçatuba, diretórios
@@ -287,4 +288,41 @@ export const IGREJAS_POR_CIDADE: Record<string, Igreja[]> = {
 
 export function getIgrejasByCidade(uf: string, municipioSlug: string): Igreja[] | null {
   return IGREJAS_POR_CIDADE[`${uf}/${municipioSlug}`] ?? null;
+}
+
+export interface IgrejaDoMapa extends Igreja {
+  uf: string;
+  cidade: string;
+  /** Endereço da página da cidade, ex.: /igrejas/sp/aracatuba */
+  href: string;
+}
+
+function semAcento(t: string) {
+  return t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/**
+ * Busca nas igrejas levantadas para o mapa (as que ainda não foram cadastradas
+ * por líderes). Ignora acento e maiúsculas; cada palavra da busca precisa
+ * aparecer no nome, no endereço ou na cidade.
+ */
+export function buscarIgrejasDoMapa(q: string, uf: string, tradicao: string, tipo: string): IgrejaDoMapa[] {
+  if (tipo === "lider" || tradicao === "outra") return [];
+  const palavras = semAcento(q).split(/\s+/).filter(Boolean);
+  const achadas: IgrejaDoMapa[] = [];
+  for (const [chave, lista] of Object.entries(IGREJAS_POR_CIDADE)) {
+    const [ufDaCidade, slug] = chave.split("/");
+    if (uf && ufDaCidade.toUpperCase() !== uf) continue;
+    for (const igreja of lista) {
+      if (tradicao && igreja.denominacao !== tradicao) continue;
+      const cidade = igreja.endereco.match(/([^,—\/]+)\/[A-Z]{2}/)?.[1]?.trim() ?? slug;
+      const texto = semAcento(`${igreja.nome} ${igreja.endereco} ${cidade}`);
+      if (!palavras.every((w) => texto.includes(w))) continue;
+      achadas.push({ ...igreja, uf: ufDaCidade.toUpperCase(), cidade, href: `/igrejas/${ufDaCidade}/${slugCidade(slug)}` });
+    }
+  }
+  return achadas;
 }

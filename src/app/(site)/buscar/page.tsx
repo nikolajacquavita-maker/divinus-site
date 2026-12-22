@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buscarPerfis } from "@/lib/perfis-data";
+import { buscarIgrejasDoMapa } from "@/lib/igrejas-data";
+import { DENOMINACAO_LABEL } from "@/lib/types";
 import { UF_PATHS } from "@/lib/brazil-map-data";
 import { rotuloTradicao } from "@/components/perfil/PaginaPerfil";
 import { CAMPO, ROTULO } from "@/components/cadastro/estilos";
@@ -26,6 +28,9 @@ export default async function BuscarPage({ searchParams }: Props) {
   const buscou = !!(q || uf || tipo || tradicao);
 
   const resultados = buscou ? await buscarPerfis(q, uf, tradicao, tipo) : [];
+  // Igrejas do mapa que ainda não têm perfil próprio (ex.: Araçatuba).
+  const doMapa = buscou ? buscarIgrejasDoMapa(q, uf, tradicao, tipo) : [];
+  const total = resultados.length + doMapa.length;
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-14 sm:py-20">
@@ -94,11 +99,11 @@ export default async function BuscarPage({ searchParams }: Props) {
       {buscou && (
         <section className="mt-10">
           <h2 className="text-xs label-caps text-muted-foreground">
-            {resultados.length === 0
+            {total === 0
               ? "Nenhum resultado"
-              : `${resultados.length}${resultados.length === 60 ? "+" : ""} ${resultados.length === 1 ? "resultado" : "resultados"}`}
+              : `${total}${resultados.length === 60 ? "+" : ""} ${total === 1 ? "resultado" : "resultados"}`}
           </h2>
-          {resultados.length === 0 && (
+          {total === 0 && (
             <p className="mt-4 text-sm text-muted-foreground">
               Tente outras palavras ou tire algum filtro. Só aparecem perfis já publicados na Divinus.
             </p>
@@ -125,6 +130,18 @@ export default async function BuscarPage({ searchParams }: Props) {
                       <p className="mt-1 text-sm text-muted-foreground">Encontrado em: {r.encontrado_em}</p>
                     )}
                   </div>
+                </Link>
+              </li>
+            ))}
+            {doMapa.map((r) => (
+              <li key={`${r.href}-${r.nome}`}>
+                <Link href={r.href} className="block border border-border p-4 hover:border-accent">
+                  <p className="text-xs label-caps text-accent">
+                    {DENOMINACAO_LABEL[r.denominacao]} · {r.cidade}/{r.uf}
+                  </p>
+                  <p className="font-display mt-1 text-lg">{r.nome}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{r.endereco}</p>
+                  {r.telefone && <p className="mt-1 text-sm text-muted-foreground">{r.telefone}</p>}
                 </Link>
               </li>
             ))}
