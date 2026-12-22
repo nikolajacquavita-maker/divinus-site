@@ -15,6 +15,7 @@ export default function robots(): MetadataRoute.Robots {
         "/seguindo",
         "/conta-excluida",
         "/completar-cadastro",
+        "/cadastro?",
         "/grupo-de-oracao/login",
         "/grupo-de-oracao/meus",
         "/grupo-de-oracao/novo",

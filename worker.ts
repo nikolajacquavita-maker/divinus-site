@@ -22,9 +22,19 @@ function enderecoQuebrado(url: string) {
   }
 }
 
+// Endereços de login/cadastro com "next=" gigante (robôs presos numa cadeia de links
+// que se repete e cresce). Respondemos barato, sem acordar o Next.js.
+function armadilhaDeLogin(url: string) {
+  const u = new URL(url);
+  return (
+    u.search.length > 300 &&
+    /^\/(cadastro|completar-cadastro|api\/auth|grupo-de-oracao\/login)/.test(u.pathname)
+  );
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    if (enderecoQuebrado(request.url)) {
+    if (enderecoQuebrado(request.url) || armadilhaDeLogin(request.url)) {
       return new Response("Página não encontrada", {
         status: 404,
         headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" },
